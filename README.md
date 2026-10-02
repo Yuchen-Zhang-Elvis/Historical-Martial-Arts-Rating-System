@@ -3,9 +3,9 @@
 
 HMA Rating is an application for tracking each players longterm competitive performance for historical fencing (historical martial arts) players. The system records each tournament results in a fix set of weapon kinds, such as longswords(defined as 120cm-140cm with to edge), etc. 
 
-For each tournament result, the application records how many opponents a competitor defeated and the total number of rounds they won and lost (which effect more). These results are used to calculate a score that is added to the competitor's rating for that weapon category.
+For each tournament result, the application records how many opponents a player defeated and the total number of rounds they won and lost (which effect more). These results are used to calculate a score that is added to the player's rating for that weapon category.
 
-The code should work for historical martial arts competitors, clubs, and tournament organizers who want to compare competitive performance over multiple events instead of judging a competitor from a single tournament. Because players may join in more than one weapon, the system tracks ratings separately for each category and can use those accumulated ratings to produce world rankings.
+The code should work for historical martial arts players, clubs, and tournament organizers who want to compare competitive performance over multiple events instead of judging a player from a single tournament. Because players may join in more than one weapon, the system tracks ratings separately for each category and can use those accumulated ratings to produce world rankings.
 
 Firstly, I set the weigthed algorithm as
 
@@ -13,6 +13,86 @@ Firstly, I set the weigthed algorithm as
 
 though interview (T3) it might change.
 
+## User Interview
+I interviewed a historical martial artist Sihong who is familiar
+with tournament competition. The interview help to decide how tournament
+performance count in rating
+
+1. Sihong think that round performance (winround - loseround/totalround) should have a strong influence on rating because martial arts care both hitting an opponent and avoiding being hit. 
+   
+   net round performance should act as a multiplier on the score gained from defeating opponents.
+
+2. Tournament score should be negative if a bad performance happen. Otherwise, player who have race for a longer time will take advantage by having more recorded tournaments.
+
+3. Also need to see accumulated rounds won and accumulated rounds lost. dispite of total rating
+
+
+## User Stories
+
+### Story 1: View registered player
+
+#### Statement
+
+As a HMA player or organizer, I want to view the players registered in the rating system, so that I can see who is currently being tracked.
+
+#### Success Criteria
+
+1. Given a rating system containing registered players, once view the player list, then I get exactly those players.
+2. Given a registered player, I can see their basic information like registered time
+3. Given an empty rating system, when I view the player list, then I get an empty collection.
+
+#### Error Criteria
+
+1. Given a rating system that does not contain a requested player id, when I request that player, then the operation reports an error outcome.
+
+### Story 2: Add a player
+
+#### Statement
+
+As a tournament organizer, I want to add a new player to the rating system,so that their tournament performance can be tracked over time.
+
+#### Success Criteria
+
+1. Given an empty rating system, when I add a player with a new id, then that player appears in the collection.
+2. Given a rating system with existing players, when adding a player with a different id, then the new player is added without removing any existing players.
+3. Given a newly added player, Once view their tournament results, then their result collection is initially empty.
+
+#### Error Criteria
+
+1. Given a rating system that already contains a player with a certain id, when I try to add another player with the same id, then the operation reports an error outcome and the collection is unchanged.
+
+### Story 3: Record a tournament result
+
+#### Statement
+
+As a Tournament organizer, i want to record a player's tournament result, so that the result will contribute to their long-term rating.
+
+#### Success Criteria
+
+1. Given a registered player, when I add a tournament result for that player, then the result is added to the player's tournament history.
+2. Given a tournament result, when it is recorded, then the result stores the weapon category, opponents defeated, rounds won, and rounds lost.
+3. Given a tournament result belonging to a weapon category, when the result is added, then it is recorded under the same weapon category.
+
+#### Error Criteria
+
+1. Given a tournament result with a negative number of opponents defeated, rounds won, or rounds lost, when I try to add the result, then the operation reports an error outcome and the result is not added.
+
+
+### Story 4: View a weapon ranking
+
+#### Statement
+
+As a HMA player, I want to view the long-term ranking for a weapon category, so that I can compare competitors using their accumulated results.
+
+#### Success Criteria
+
+1. Given players with tournament results in one weapon category, when ask about a specific weapon's ranking, then players are ordered from the highest accumulated rating to the lowest.
+2. Given a player with results in multiple weapon categories, when I request the ranking for one category, then only results from that category contribute to that player's rating.
+3. Given a poor tournament performance, when its event score is calculated, then the score may be negative and reduce the player's long-term rating.
+
+#### Error Criteria
+
+1. Given a weapon category with no recorded tournament results, it should returns an error outcome because there is no ranking data for that category.
 
 ### Project Specification
 
