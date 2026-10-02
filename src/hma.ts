@@ -1,9 +1,10 @@
+import { type Result } from "./result";
 
 /**
- * The Weapontype is the variables that divid different 
+ * The weapon category in which a player competes
  */
-export type WeaponCategory = 
-    | "longsword"
+export type WeaponCategory =
+	| "longsword"
 	| "longblade"
 	| "rapier"
 	| "rapier-dagger"
@@ -12,12 +13,12 @@ export type WeaponCategory =
 	| "sword-buckler";
 
 /**
- * The result of one competitor in one tournament.
+ * The result of one player in one tournament.
  *
  * INVARIANTS:
- * - opponentsDefeated is a number, opponentsDefeated >= 0
- * - roundsWon is a number, roundsWon >= 0
- * - roundsLost is a number, roundsLost >= 0
+ * - opponentsDefeated is a whole number, opponentsDefeated >= 0
+ * - roundsWon is a whole number, roundsWon >= 0
+ * - roundsLost is a whole number, roundsLost >= 0
  */
 export type TournamentResult = {
 	eventId: string;
@@ -28,20 +29,79 @@ export type TournamentResult = {
 };
 
 /**
- * A competitor, tournament results are attached to rate score which effect World Ranking in RatingSystem.
+ * A player whose tournament results are tracked by the rating system.
  */
-export type Competitor = {
+export type Player = {
 	id: string;
 	name: string;
+	registeredTime: string;
 	results: TournamentResult[];
 };
 
 /**
- * A rating system containing a number with two decimal places of competitors.
+ * A rating system that contains registered players.
  *
  * INVARIANTS:
- * - every competitor has a unique id
+ * - every player has a unique id
  */
 export type RatingSystem = {
-	competitors: Competitor[];
+	players: Player[];
 };
+
+/**
+ * Story 1 Function
+ */
+
+/**
+ * create player
+ *
+ * @param id the players unique id
+ * @param name just name
+ * @param registeredTime when do the player set up
+ * @returns {Player} a new player with an empty tournament result
+ */
+export function makePlayer(id: string, name: string, registeredTime: string): Player {
+	return {
+		id: id,
+		name: name,
+		registeredTime: registeredTime,
+		results: [],
+	};
+}
+
+/**
+ * create rating system
+ *
+ * @returns {RatingSystem}
+ */
+export function makeRatingSystem(): RatingSystem {
+	return {
+		players: [],
+	};
+}
+
+/**
+ * return playerslist
+ *
+ * @param system
+ * @returns {Player[]} all player that registed
+ */
+export function getPlayersList(system: RatingSystem): Player[] {
+	return system.players.slice();
+}
+
+/**
+ *
+ * @param system rating system
+ * @param id player id
+ * @returns {Result<Player, string>} the player that asked, not in the list than return false
+ */
+export function getPlayer(system: RatingSystem, id: string): Result<Player, string> {
+	const p = system.players.find((a) => a.id === id);
+
+	if (p === undefined) {
+		return { ok: false, error: "player dosn't exist" };
+	} else {
+		return { ok: true, value: p };
+	}
+}
