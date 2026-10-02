@@ -1,7 +1,18 @@
-# TITLE
-## SubTitle!
+# HMA Rating
+## World wide player ranking base on rating system
 
-This file is where you will capture details about your 210 project. 
+HMA Rating is an application for tracking each players longterm competitive performance for historical fencing (historical martial arts) players. The system records each tournament results in a fix set of weapon kinds, such as longswords(defined as 120cm-140cm with to edge), etc. 
+
+For each tournament result, the application records how many opponents a competitor defeated and the total number of rounds they won and lost (which effect more). These results are used to calculate a score that is added to the competitor's rating for that weapon category.
+
+The code should work for historical martial arts competitors, clubs, and tournament organizers who want to compare competitive performance over multiple events instead of judging a competitor from a single tournament. Because players may join in more than one weapon, the system tracks ratings separately for each category and can use those accumulated ratings to produce world rankings.
+
+Firstly, I set the weigthed algorithm as
+
+       ` 5*[defeated opponent] + 2.5*[won round] - 2.5*[lost round] `
+
+though interview (T3) it might change.
+
 
 ### Project Specification
 
