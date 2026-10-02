@@ -1,5 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { getPlayer, getPlayersList, makePlayer, makeRatingSystem, type Player, type RatingSystem } from "../src/hma";
+import {
+	addPlayer,
+	addTournamentResult,
+	getPlayer,
+	getPlayersList,
+	makePlayer,
+	makeRatingSystem,
+	makeTournamentResult,
+	type Player,
+	type RatingSystem,
+	type TournamentResult,
+} from "../src/hma";
 
 describe("Story 1 View registered player", () => {
 	test("New rating with emptylist", () => {
@@ -58,6 +69,128 @@ describe("Story 1 View registered player", () => {
 		expect(getPlayer(system, "p999")).to.deep.equal({
 			ok: false,
 			error: "player dosn't exist",
+		});
+	});
+});
+
+describe("Story 2 Add a player", () => {
+	test("add new player with empty", () => {
+		const system = makeRatingSystem();
+		const player = makePlayer("p1", "Alice", "1999-01-01");
+		const r = addPlayer(system, player);
+
+		expect(r).to.deep.equal({ ok: true, value: player });
+		expect(getPlayersList(system)).to.deep.equal([player]);
+	});
+
+	test("add new player without remove pre", () => {
+		const system = makeRatingSystem();
+		const player1 = makePlayer("p1", "Alice", "1999-01-01");
+		const player2 = makePlayer("p2", "Bob", "2000-01-01");
+
+		addPlayer(system, player1);
+		addPlayer(system, player2);
+
+		expect(getPlayersList(system)).to.deep.equal([player1, player2]);
+	});
+
+	test("new player had empty result", () => {
+		const system = makeRatingSystem();
+		const player = makePlayer("p1", "Alice", "1999-01-01");
+
+		addPlayer(system, player);
+
+		expect(player.results).to.deep.equal([]);
+	});
+
+	test("exist id reject, list not change", () => {
+		const system = makeRatingSystem();
+		const player1 = makePlayer("p1", "Alice", "1999-01-01");
+		const playerX = makePlayer("p1", "A", "2000-01-01");
+
+		addPlayer(system, player1);
+
+		const r = addPlayer(system, playerX);
+
+		expect(r).to.deep.equal({ ok: false, error: "player id already exists" });
+		expect(getPlayersList(system)).to.deep.equal([player1]);
+	});
+});
+
+describe("Story 3 Record tournament result", () => {
+	test("creates t result", () => {
+		const result = makeTournamentResult("event1", "longsword", 3, 6, 2);
+
+		expect(result).to.deep.equal({
+			ok: true,
+			value: { eventId: "event1", weapon: "longsword", opponentsDefeated: 3, roundsWon: 6, roundsLost: 2 },
+		});
+	});
+
+	test("add t result to player", () => {
+		const system = makeRatingSystem();
+		const player = makePlayer("p1", "Alice", "1999-01-01");
+		const tournament: TournamentResult = {
+			eventId: "event1",
+			weapon: "longsword",
+			opponentsDefeated: 3,
+			roundsWon: 6,
+			roundsLost: 2,
+		};
+
+		addPlayer(system, player);
+
+		const result = addTournamentResult(system, "p1", tournament);
+
+		expect(result).to.deep.equal({ ok: true, value: tournament });
+		expect(player.results).to.deep.equal([tournament]);
+	});
+
+	test("stores the tournament result under the same weapon category", () => {
+		const system = makeRatingSystem();
+		const player = makePlayer("p1", "Alice", "1999-01-01");
+		const tournament: TournamentResult = {
+			eventId: "event2",
+			weapon: "rapier",
+			opponentsDefeated: 2,
+			roundsWon: 4,
+			roundsLost: 2,
+		};
+
+		addPlayer(system, player);
+		addTournamentResult(system, "p1", tournament);
+
+		expect(player.results[0].weapon).to.equal("rapier");
+	});
+
+	test("negative tournament values return error and result is not added", () => {
+		const system = makeRatingSystem();
+		const player = makePlayer("p1", "Alice", "1999-01-01");
+		const tournament: TournamentResult = {
+			eventId: "event3",
+			weapon: "longsword",
+			opponentsDefeated: -1,
+			roundsWon: 4,
+			roundsLost: 2,
+		};
+
+		addPlayer(system, player);
+
+		const result = addTournamentResult(system, "p1", tournament);
+
+		expect(result).to.deep.equal({
+			ok: false,
+			error: "tournament values must be whole numbers greater than or equal to 0",
+		});
+		expect(player.results).to.deep.equal([]);
+	});
+
+	test("non-whole tournament values return error", () => {
+		const result = makeTournamentResult("event4", "longsword", 1, 2.5, 1);
+
+		expect(result).to.deep.equal({
+			ok: false,
+			error: "tournament values must be whole numbers greater than or equal to 0",
 		});
 	});
 });

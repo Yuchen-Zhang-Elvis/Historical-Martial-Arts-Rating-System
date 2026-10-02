@@ -105,3 +105,99 @@ export function getPlayer(system: RatingSystem, id: string): Result<Player, stri
 		return { ok: true, value: p };
 	}
 }
+
+/**
+ * Story 2 Fuction
+ */
+
+/**
+ *
+ * @param system
+ * @param player
+ * @returns {Result<Player, string>} added player, or error if the id already exists
+ */
+export function addPlayer(system: RatingSystem, player: Player): Result<Player, string> {
+	if (system.players.some((p) => p.id === player.id)) {
+		return {
+			ok: false,
+			error: "player id already exists",
+		};
+	}
+
+	system.players.push(player);
+
+	return {
+		ok: true,
+		value: player,
+	};
+}
+
+/**
+ * Story 3 Function
+ */
+
+/**
+ * helper that check weather the result is valid int
+ *
+ * @param value number to check
+ * @returns {boolean} true if the value is a whole number greater than or equal to 0
+ */
+function validTournamentCount(value: number): boolean {
+	return Number.isInteger(value) && value >= 0;
+}
+
+/**
+ * Creates one tournament result.
+ *
+ * @param event tournament id
+ * @param w weapon category
+ * @param n number of opponents taht the player defeated
+ * @param rw number of rounds won
+ * @param rl number of rounds lost
+ * @returns {Result<TournamentResult, string>} tournament result or an error
+ */
+export function makeTournamentResult(
+	event: string,
+	w: WeaponCategory,
+	n: number,
+	rw: number,
+	rl: number,
+): Result<TournamentResult, string> {
+	if (!validTournamentCount(n) || !validTournamentCount(rw) || !validTournamentCount(rl)) {
+		return { ok: false, error: "tournament values must be whole numbers greater than or equal to 0" };
+	}
+
+	return { ok: true, value: { eventId: event, weapon: w, opponentsDefeated: n, roundsWon: rw, roundsLost: rl } };
+}
+
+/**
+ * Adds a tournament result to a registered player.
+ *
+ * @param system rating system
+ * @param Id id of the player
+ * @param result tournament result to add
+ * @returns {Result<TournamentResult, string>} added result or return erro info
+ */
+export function addTournamentResult(
+	system: RatingSystem,
+	Id: string,
+	result: TournamentResult,
+): Result<TournamentResult, string> {
+	if (
+		!validTournamentCount(result.opponentsDefeated) ||
+		!validTournamentCount(result.roundsWon) ||
+		!validTournamentCount(result.roundsLost)
+	) {
+		return { ok: false, error: "tournament values must be whole numbers greater than or equal to 0" };
+	}
+
+	const player = system.players.find((a) => a.id === Id);
+
+	if (player === undefined) {
+		return { ok: false, error: "player dosn't exist" };
+	}
+
+	player.results.push(result);
+
+	return { ok: true, value: result };
+}
