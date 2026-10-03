@@ -12,6 +12,8 @@ Firstly, I set the weigthed algorithm as
        ` 5*[defeated opponent] + 2.5*[won round] - 2.5*[lost round] `
 
 though interview (T3) it might change.
+      
+      ` 5*[defeated opponent + 1] * (1 + 2*[won round - lost round] / [won round + lost round]) -5 `
 
 ## User Interview
 I interviewed a historical martial artist Sihong who is familiar

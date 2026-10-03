@@ -201,3 +201,74 @@ export function addTournamentResult(
 
 	return { ok: true, value: result };
 }
+
+/**
+ * Story 4 Function
+ */
+
+/**
+ * Player position in a weapon ranking.
+ */
+export type RankingEntry = {
+	playerId: string;
+	name: string;
+	rating: number;
+};
+
+/**
+ *
+ * Calculates the score earned from one tournament result
+ *
+ * baseScore = 5 × (opponentsDefeated + 1)
+ * netRoundRate = (roundsWon - roundsLost) / (roundsWon + roundsLost)
+ * eventScore = baseScore × 1*2(netRoundRate) - 5
+ *
+ * @param result tournament result
+ * @returns {number} score earned from this tournament
+ */
+export function calculateEventScore(result: TournamentResult): number {
+	const baseScore = 5 * (result.opponentsDefeated + 1);
+	const totalRounds = result.roundsWon + result.roundsLost;
+	const netRoundRate = (result.roundsWon - result.roundsLost) / totalRounds;
+	const roundMultiplier = 1 + 2 * netRoundRate;
+
+	return baseScore * roundMultiplier - 5;
+}
+
+/**
+ * Calculates one player's accumulated rating for one weapon category.
+ *
+ * @param player player whose rating is calculated
+ * @param weapon requested weapon category
+ * @returns {number} accumulated rating for the weapon
+ */
+export function getWeaponRating(player: Player, weapon: WeaponCategory): number {
+	return player.results
+		.filter((result) => result.weapon === weapon)
+		.reduce((total, result) => total + calculateEventScore(result), 0);
+}
+
+/**
+ * Returns the long-term ranking for one weapon category.
+ *
+ * @param system rating system
+ * @param weapon requested weapon category
+ * @returns {Result<RankingEntry[], string>} ranking from highest rating to lowest
+ */
+export function getWeaponRanking(system: RatingSystem, weapon: WeaponCategory): Result<RankingEntry[], string> {
+	const playersWithResults = system.players.filter((player) =>
+		player.results.some((result) => result.weapon === weapon),
+	);
+
+	if (playersWithResults.length === 0) {
+		return { ok: false, error: "no ranking data for this weapon" };
+	}
+
+	const ranking: RankingEntry[] = playersWithResults
+		.map((player) => {
+			return { playerId: player.id, name: player.name, rating: getWeaponRating(player, weapon) };
+		})
+		.sort((a, b) => b.rating - a.rating);
+
+	return { ok: true, value: ranking };
+}

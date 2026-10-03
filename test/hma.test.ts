@@ -4,6 +4,8 @@ import {
 	addTournamentResult,
 	getPlayer,
 	getPlayersList,
+	getWeaponRanking,
+	getWeaponRating,
 	makePlayer,
 	makeRatingSystem,
 	makeTournamentResult,
@@ -192,5 +194,70 @@ describe("Story 3 Record tournament result", () => {
 			ok: false,
 			error: "tournament values must be whole numbers greater than or equal to 0",
 		});
+	});
+});
+
+describe("Story 4 getrate and ranking", () => {
+	test("orders weapon ranking from highest rating to lowest", () => {
+		const system = makeRatingSystem();
+		const alice = makePlayer("p1", "Alice", "1999-01-01");
+		const bob = makePlayer("p2", "Bob", "2000-01-01");
+
+		alice.results.push({
+			eventId: "event1",
+			weapon: "longsword",
+			opponentsDefeated: 2,
+			roundsWon: 6,
+			roundsLost: 2,
+		});
+
+		bob.results.push({
+			eventId: "event2",
+			weapon: "longsword",
+			opponentsDefeated: 1,
+			roundsWon: 3,
+			roundsLost: 1,
+		});
+
+		addPlayer(system, alice);
+		addPlayer(system, bob);
+
+		expect(getWeaponRanking(system, "longsword")).to.deep.equal({
+			ok: true,
+			value: [
+				{
+					playerId: "p1",
+					name: "Alice",
+					rating: 25,
+				},
+				{
+					playerId: "p2",
+					name: "Bob",
+					rating: 15,
+				},
+			],
+		});
+	});
+
+	test("negative event score reduces long-term rating", () => {
+		const player = makePlayer("p1", "Alice", "1999-01-01");
+
+		player.results.push({
+			eventId: "good-event",
+			weapon: "longsword",
+			opponentsDefeated: 2,
+			roundsWon: 6,
+			roundsLost: 2,
+		});
+
+		player.results.push({
+			eventId: "bad-event",
+			weapon: "longsword",
+			opponentsDefeated: 1,
+			roundsWon: 0,
+			roundsLost: 2,
+		});
+
+		expect(getWeaponRating(player, "longsword")).to.equal(10);
 	});
 });
