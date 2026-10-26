@@ -96,6 +96,39 @@ As a HMA player, I want to view the long-term ranking for a weapon category, so 
 
 1. Given a weapon category with no recorded tournament results, it should returns an error outcome because there is no ranking data for that category.
 
+### Story 5: Save rating system state
+
+#### Statement
+
+As a tournament organizer, I want the rating system to save its current state, so that player and tournament information will not be lost when the application stops.
+
+#### Success Criteria
+
+1. Given a rating system containing registered players, when the system state changes successfully, then the updated player information is saved.
+2. Given a player with tournament results, when a new tournament result is successfully added, then the updated tournament history is saved.
+3. Given saved rating system data, when the application stops, then the saved data remains available for a later restart.
+
+#### Error Criteria
+
+1. Given that the save file cannot be written, when the system tries to save a successful change, then the operation reports an error outcome.
+
+
+### Story 6: Load and restore rating system state
+
+#### Statement
+
+As a tournament organizer, I want the rating system to load previously saved data when it starts, so that I can continue using the players and tournament results recorded before.
+
+#### Success Criteria
+
+1. Given a valid saved rating system, when the application starts, then the previously registered players are restored.
+2. Given saved tournament results for a player, when the application starts, then those tournament results are restored with the player.
+3. Given that no save file exists, when the application starts, then the rating system starts with an empty player collection.
+
+#### Error Criteria
+
+1. Given a save file that is not valid or contains data that would break the rating system's collection invariant, when the application tries to load it, then the operation reports an error outcome and the invalid data is not restored.
+
 ### Project Specification
 
 The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).
