@@ -13,30 +13,211 @@ export type WeaponCategory =
 	| "sword-buckler";
 
 /**
- * The result of one player in one tournament.
- *
- * INVARIANTS:
- * - opponentsDefeated is a whole number, opponentsDefeated >= 0
- * - roundsWon is a whole number, roundsWon >= 0
- * - roundsLost is a whole number, roundsLost >= 0
+ * Player position in a weapon ranking.
  */
-export type TournamentResult = {
-	eventId: string;
-	weapon: WeaponCategory;
-	opponentsDefeated: number;
-	roundsWon: number;
-	roundsLost: number;
+export type RankingEntry = {
+	playerId: string;
+	name: string;
+	rating: number;
 };
 
 /**
- * A player whose tournament results are tracked by the rating system.
+ * The result of one player in one tournament.
+ *
+ * A tournament result stores one player's performance in one event.
+ * Tournament count values are validated before the result is added
+ * to a player's result collection.
  */
-export type Player = {
-	id: string;
-	name: string;
-	registeredTime: string;
-	results: TournamentResult[];
-};
+export class TournamentResult {
+	private eventId: string;
+	private weapon: WeaponCategory;
+	private opponentsDefeated: number;
+	private roundsWon: number;
+	private roundsLost: number;
+
+	/**
+	 * Creates one tournament result.
+	 *
+	 * @param event tournament id
+	 * @param w weapon category
+	 * @param n number of opponents defeated
+	 * @param rw number of rounds won
+	 * @param rl number of rounds lost
+	 */
+	public constructor(event: string, w: WeaponCategory, n: number, rw: number, rl: number) {
+		this.eventId = event;
+		this.weapon = w;
+		this.opponentsDefeated = n;
+		this.roundsWon = rw;
+		this.roundsLost = rl;
+	}
+
+	/**
+	 * @returns {string} tournament event id
+	 */
+	public getEventId(): string {
+		return this.eventId;
+	}
+
+	/**
+	 * @returns {WeaponCategory} weapon category
+	 */
+	public getWeapon(): WeaponCategory {
+		return this.weapon;
+	}
+
+	/**
+	 * @returns {number} number of opponents defeated
+	 */
+	public getOpponentsDefeated(): number {
+		return this.opponentsDefeated;
+	}
+
+	/**
+	 * @returns {number} number of rounds won
+	 */
+	public getRoundsWon(): number {
+		return this.roundsWon;
+	}
+
+	/**
+	 * @returns {number} number of rounds lost
+	 */
+	public getRoundsLost(): number {
+		return this.roundsLost;
+	}
+
+	/**
+	 * Calculates the score earned from this tournament result.
+	 *
+	 * @returns {number} score earned from this tournament
+	 */
+	public calculateEventScore(): number {
+		const baseScore = 5 * (this.opponentsDefeated + 1);
+		const totalRounds = this.roundsWon + this.roundsLost;
+
+		if (totalRounds === 0) {
+			return 0;
+		}
+
+		const netRoundRate = (this.roundsWon - this.roundsLost) / totalRounds;
+		const roundMultiplier = 1 + 2 * netRoundRate;
+
+		return baseScore * roundMultiplier - 5;
+	}
+}
+
+/**
+ * A player whose tournament results are tracked by the rating system.
+ *
+ * INVARIANTS:
+ * - every stored tournament result has non-negative whole-number
+ *   opponentsDefeated, roundsWon, and roundsLost values
+ */
+export class Player {
+	private id: string;
+	private name: string;
+	private registeredTime: string;
+	private results: TournamentResult[];
+
+	/**
+	 * Creates a new player with an empty tournament result collection.
+	 *
+	 * @param id the player's unique id
+	 * @param name the player's name
+	 * @param registeredTime when the player registered
+	 */
+	public constructor(id: string, name: string, registeredTime: string) {
+		this.id = id;
+		this.name = name;
+		this.registeredTime = registeredTime;
+		this.results = [];
+	}
+
+	/**
+	 * Returns the player's unique id.
+	 *
+	 * @returns {string} the player's id
+	 */
+	public getId(): string {
+		return this.id;
+	}
+
+	/**
+	 * Returns the player's name.
+	 *
+	 * @returns {string} the player's name
+	 */
+	public getName(): string {
+		return this.name;
+	}
+
+	/**
+	 * Returns when the player registered.
+	 *
+	 * @returns {string} the player's registration time
+	 */
+	public getRegisteredTime(): string {
+		return this.registeredTime;
+	}
+
+	/**
+	 * Returns the player's tournament results.
+	 *
+	 * @returns {TournamentResult[]} a copy of the player's tournament results
+	 */
+	public getResults(): TournamentResult[] {
+		return this.results.slice();
+	}
+
+	/**
+	 * helper that check weather the result is valid int
+	 *
+	 * @param value number to check
+	 * @returns {boolean} true if the value is a whole number greater than or equal to 0
+	 */
+	private static validTournamentCount(value: number): boolean {
+		return Number.isInteger(value) && value >= 0;
+	}
+
+	/**
+	 * Adds a tournament result to this player.
+	 *
+	 * @param result tournament result to add
+	 * @returns {Result<TournamentResult, string>} the added result, or an error when any tournament count is negative or not a whole number
+	 */
+	public addResult(result: TournamentResult): Result<TournamentResult, string> {
+		if (
+			!Player.validTournamentCount(result.getOpponentsDefeated()) ||
+			!Player.validTournamentCount(result.getRoundsWon()) ||
+			!Player.validTournamentCount(result.getRoundsLost())
+		) {
+			return {
+				ok: false,
+				error: "tournament values must be whole numbers greater than or equal to 0",
+			};
+		}
+
+		this.results.push(result);
+
+		return {
+			ok: true,
+			value: result,
+		};
+	}
+
+	/**
+	 * Calculates this player's accumulated rating for one weapon category.
+	 *
+	 * @param weapon requested weapon category
+	 * @returns {number} accumulated rating for the weapon
+	 */
+	public getWeaponRating(weapon: WeaponCategory): number {
+		return this.results
+			.filter((result) => result.getWeapon() === weapon)
+			.reduce((total, result) => total + result.calculateEventScore(), 0);
+	}
+}
 
 /**
  * A rating system that contains registered players.
@@ -44,59 +225,163 @@ export type Player = {
  * INVARIANTS:
  * - every player has a unique id
  */
-export type RatingSystem = {
+export class RatingSystem {
+	private players: Player[];
+
+	/**
+	 * create rating system
+	 */
+	public constructor() {
+		this.players = [];
+	}
+
+	/**
+	 * return playerslist
+	 *
+	 * @returns {Player[]} all player that registed
+	 */
+	public getPlayersList(): Player[] {
+		return this.players.slice();
+	}
+
+	/**
+	 *
+	 * @param id player id
+	 * @returns {Result<Player, string>} the player that asked, not in the list than return false
+	 */
+	public getPlayer(id: string): Result<Player, string> {
+		const p = this.players.find((a) => a.getId() === id);
+
+		if (p === undefined) {
+			return { ok: false, error: "player dosn't exist" };
+		} else {
+			return { ok: true, value: p };
+		}
+	}
+
+	/**
+	 *
+	 * @param player
+	 * @returns {Result<Player, string>} added player, or error if the id already exists in same id
+	 */
+	public addPlayer(player: Player): Result<Player, string> {
+		if (this.players.some((p) => p.getId() === player.getId())) {
+			return {
+				ok: false,
+				error: "player id already exists",
+			};
+		}
+
+		this.players.push(player);
+
+		return {
+			ok: true,
+			value: player,
+		};
+	}
+
+	/**
+	 * Adds a tournament result to a registered player.
+	 *
+	 * @param id id of the player
+	 * @param result tournament result to add
+	 * @returns {Result<TournamentResult, string>} the added result,
+	 *  or an error when the player does not exist or the tournament result has invalid counts
+	 */
+	public addTournamentResult(id: string, result: TournamentResult): Result<TournamentResult, string> {
+		const playerResult = this.getPlayer(id);
+
+		if (!playerResult.ok) {
+			return {
+				ok: false,
+				error: playerResult.error,
+			};
+		}
+
+		return playerResult.value.addResult(result);
+	}
+
+	/**
+	 * Returns the long-term ranking for one weapon category.
+	 *
+	 * @param weapon requested weapon category
+	 * @returns {Result<RankingEntry[], string>} ranking from highest rating to lowest,
+	 *  or an error when no player has results for the requested weapon
+	 */
+	public getWeaponRanking(weapon: WeaponCategory): Result<RankingEntry[], string> {
+		const playersWithResults = this.players.filter((player) =>
+			player.getResults().some((result) => result.getWeapon() === weapon),
+		);
+
+		if (playersWithResults.length === 0) {
+			return {
+				ok: false,
+				error: "no ranking data for this weapon",
+			};
+		}
+
+		const ranking: RankingEntry[] = playersWithResults
+			.map((player) => {
+				return {
+					playerId: player.getId(),
+					name: player.getName(),
+					rating: player.getWeaponRating(weapon),
+				};
+			})
+			.sort((a, b) => b.rating - a.rating);
+
+		return {
+			ok: true,
+			value: ranking,
+		};
+	}
+}
+
+//----------------------------------------------------------------------------------------------// old below
+
+/* export type TournamentResult = {
+	eventId: string;
+	weapon: WeaponCategory;
+	opponentsDefeated: number;
+	roundsWon: number;
+	roundsLost: number;
+}; */
+
+/* export type Player = {
+	id: string;
+	name: string;
+	registeredTime: string;
+	results: TournamentResult[];
+}; */
+
+/* export type RatingSystem = {
 	players: Player[];
-};
+}; /**list of player */
 
 /**
  * Story 1 Function
  */
 
-/**
- * create player
- *
- * @param id the players unique id
- * @param name just name
- * @param registeredTime when do the player set up
- * @returns {Player} a new player with an empty tournament result
- */
-export function makePlayer(id: string, name: string, registeredTime: string): Player {
+/* export function makePlayer(id: string, name: string, registeredTime: string): Player {
 	return {
 		id: id,
 		name: name,
 		registeredTime: registeredTime,
 		results: [],
 	};
-}
+} */
 
-/**
- * create rating system
- *
- * @returns {RatingSystem}
- */
-export function makeRatingSystem(): RatingSystem {
+/* export function makeRatingSystem(): RatingSystem {
 	return {
 		players: [],
 	};
-}
+} */
 
-/**
- * return playerslist
- *
- * @param system
- * @returns {Player[]} all player that registed
- */
-export function getPlayersList(system: RatingSystem): Player[] {
+/* export function getPlayersList(system: RatingSystem): Player[] {
 	return system.players.slice();
-}
+} */
 
-/**
- *
- * @param system rating system
- * @param id player id
- * @returns {Result<Player, string>} the player that asked, not in the list than return false
- */
-export function getPlayer(system: RatingSystem, id: string): Result<Player, string> {
+/* export function getPlayer(system: RatingSystem, id: string): Result<Player, string> {
 	const p = system.players.find((a) => a.id === id);
 
 	if (p === undefined) {
@@ -104,19 +389,13 @@ export function getPlayer(system: RatingSystem, id: string): Result<Player, stri
 	} else {
 		return { ok: true, value: p };
 	}
-}
+} */
 
 /**
  * Story 2 Fuction
  */
 
-/**
- *
- * @param system
- * @param player
- * @returns {Result<Player, string>} added player, or error if the id already exists
- */
-export function addPlayer(system: RatingSystem, player: Player): Result<Player, string> {
+/* export function addPlayer(system: RatingSystem, player: Player): Result<Player, string> {
 	if (system.players.some((p) => p.id === player.id)) {
 		return {
 			ok: false,
@@ -130,33 +409,13 @@ export function addPlayer(system: RatingSystem, player: Player): Result<Player, 
 		ok: true,
 		value: player,
 	};
-}
+} */
 
 /**
  * Story 3 Function
  */
 
-/**
- * helper that check weather the result is valid int
- *
- * @param value number to check
- * @returns {boolean} true if the value is a whole number greater than or equal to 0
- */
-function validTournamentCount(value: number): boolean {
-	return Number.isInteger(value) && value >= 0;
-}
-
-/**
- * Creates one tournament result.
- *
- * @param event tournament id
- * @param w weapon category
- * @param n number of opponents taht the player defeated
- * @param rw number of rounds won
- * @param rl number of rounds lost
- * @returns {Result<TournamentResult, string>} tournament result or an error
- */
-export function makeTournamentResult(
+/* export function makeTournamentResult(
 	event: string,
 	w: WeaponCategory,
 	n: number,
@@ -168,17 +427,9 @@ export function makeTournamentResult(
 	}
 
 	return { ok: true, value: { eventId: event, weapon: w, opponentsDefeated: n, roundsWon: rw, roundsLost: rl } };
-}
+} */
 
-/**
- * Adds a tournament result to a registered player.
- *
- * @param system rating system
- * @param Id id of the player
- * @param result tournament result to add
- * @returns {Result<TournamentResult, string>} added result or return erro info
- */
-export function addTournamentResult(
+/* export function addTournamentResult(
 	system: RatingSystem,
 	Id: string,
 	result: TournamentResult,
@@ -200,62 +451,28 @@ export function addTournamentResult(
 	player.results.push(result);
 
 	return { ok: true, value: result };
-}
+} */
 
 /**
  * Story 4 Function
  */
 
-/**
- * Player position in a weapon ranking.
- */
-export type RankingEntry = {
-	playerId: string;
-	name: string;
-	rating: number;
-};
-
-/**
- *
- * Calculates the score earned from one tournament result
- *
- * baseScore = 5 × (opponentsDefeated + 1)
- * netRoundRate = (roundsWon - roundsLost) / (roundsWon + roundsLost)
- * eventScore = baseScore × 1*2(netRoundRate) - 5
- *
- * @param result tournament result
- * @returns {number} score earned from this tournament
- */
-export function calculateEventScore(result: TournamentResult): number {
+/* export function calculateEventScore(result: TournamentResult): number {
 	const baseScore = 5 * (result.opponentsDefeated + 1);
 	const totalRounds = result.roundsWon + result.roundsLost;
 	const netRoundRate = (result.roundsWon - result.roundsLost) / totalRounds;
 	const roundMultiplier = 1 + 2 * netRoundRate;
 
 	return baseScore * roundMultiplier - 5;
-}
+} */
 
-/**
- * Calculates one player's accumulated rating for one weapon category.
- *
- * @param player player whose rating is calculated
- * @param weapon requested weapon category
- * @returns {number} accumulated rating for the weapon
- */
-export function getWeaponRating(player: Player, weapon: WeaponCategory): number {
+/* export function getWeaponRating(player: Player, weapon: WeaponCategory): number {
 	return player.results
 		.filter((result) => result.weapon === weapon)
 		.reduce((total, result) => total + calculateEventScore(result), 0);
-}
+} */
 
-/**
- * Returns the long-term ranking for one weapon category.
- *
- * @param system rating system
- * @param weapon requested weapon category
- * @returns {Result<RankingEntry[], string>} ranking from highest rating to lowest
- */
-export function getWeaponRanking(system: RatingSystem, weapon: WeaponCategory): Result<RankingEntry[], string> {
+/* export function getWeaponRanking(system: RatingSystem, weapon: WeaponCategory): Result<RankingEntry[], string> {
 	const playersWithResults = system.players.filter((player) =>
 		player.results.some((result) => result.weapon === weapon),
 	);
@@ -271,4 +488,4 @@ export function getWeaponRanking(system: RatingSystem, weapon: WeaponCategory): 
 		.sort((a, b) => b.rating - a.rating);
 
 	return { ok: true, value: ranking };
-}
+} */

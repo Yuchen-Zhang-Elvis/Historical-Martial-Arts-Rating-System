@@ -13,7 +13,11 @@ Firstly, I set the weigthed algorithm as
 
 though interview (T3) it might change.
       
+The current rating formula is:
+
       ` 5*[defeated opponent + 1] * (1 + 2*[won round - lost round] / [won round + lost round]) -5 `
+
+If a tournament result has 0 rounds won and 0 rounds lost, its event score is 0, because there is no round performance to use in the multiplier.
 
 ## User Interview
 I interviewed a historical martial artist Sihong who is familiar
@@ -67,17 +71,20 @@ As a tournament organizer, I want to add a new player to the rating system,so th
 
 #### Statement
 
-As a Tournament organizer, i want to record a player's tournament result, so that the result will contribute to their long-term rating.
+As a tournament organizer, I want to record a player's tournament result, so that the result will contribute to their long-term rating. 
 
 #### Success Criteria
 
-1. Given a registered player, when I add a tournament result for that player, then the result is added to the player's tournament history.
-2. Given a tournament result, when it is recorded, then the result stores the weapon category, opponents defeated, rounds won, and rounds lost.
-3. Given a tournament result belonging to a weapon category, when the result is added, then it is recorded under the same weapon category.
+Given a registered player, when I add a valid tournament result for that player, then the result is added to the player's tournament history. 
+
+Given a tournament result, when it is successfully recorded, then the result stores the weapon category, opponents defeated, rounds won, and rounds lost. 
+
+Given a tournament result belonging to a weapon category, when the result is successfully added, then it is recorded under the same weapon category. 
 
 #### Error Criteria
 
-1. Given a tournament result with a negative number of opponents defeated, rounds won, or rounds lost, when I try to add the result, then the operation reports an error outcome and the result is not added.
+Given a tournament result with a negative or non-whole number of opponents defeated, rounds won, or rounds lost, when I try to add the result to a player, then the operation reports an error outcome and the result is not added. 
+Given a player id that is not registered, when I try to record a tournament result for that player, then the operation reports an error outcome. 
 
 
 ### Story 4: View a weapon ranking
@@ -91,6 +98,7 @@ As a HMA player, I want to view the long-term ranking for a weapon category, so 
 1. Given players with tournament results in one weapon category, when ask about a specific weapon's ranking, then players are ordered from the highest accumulated rating to the lowest.
 2. Given a player with results in multiple weapon categories, when I request the ranking for one category, then only results from that category contribute to that player's rating.
 3. Given a poor tournament performance, when its event score is calculated, then the score may be negative and reduce the player's long-term rating.
+4. Given a tournament result with no rounds won and no rounds lost, when its event score is calculated, then the event score is 0.
 
 #### Error Criteria
 
