@@ -18,12 +18,7 @@ export async function readJsonFile(path: string): Promise<Result<unknown, string
 	try {
 		text = await readFile(path, "utf8");
 	} catch (error) {
-		if (
-			typeof error === "object" &&
-			error !== null &&
-			"code" in error &&
-			error.code === "ENOENT"
-		) {
+		if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") {
 			return ok(undefined);
 		}
 
@@ -45,10 +40,7 @@ export async function readJsonFile(path: string): Promise<Result<unknown, string
  * @returns {Promise<Result<void, string>>} ok once the file is written, or an
  *   error naming the file and what went wrong
  */
-export async function writeJsonFile(
-	path: string,
-	value: unknown,
-): Promise<Result<void, string>> {
+export async function writeJsonFile(path: string, value: unknown): Promise<Result<void, string>> {
 	try {
 		await mkdir(dirname(path), { recursive: true });
 		await writeFile(path, JSON.stringify(value, null, 2), "utf8");

@@ -39,7 +39,7 @@ performance count in rating
 
 #### Statement
 
-As a HMA player or organizer, I want to view the players registered in the rating system, so that I can see who is currently being tracked.
+As a HMA player or organizer, I want to view the players registered in the rating system and their basic registration information, so that I can see who is currently being tracked.
 
 #### Success Criteria
 
@@ -77,7 +77,7 @@ As a tournament organizer, I want to record a player's tournament result, so tha
 
 Given a registered player, when I add a valid tournament result for that player, then the result is added to the player's tournament history. 
 
-Given a tournament result, when it is successfully recorded, then the result stores the weapon category, opponents defeated, rounds won, and rounds lost. 
+Given a tournament result, when it is successfully recorded, then the result stores the event id, weapon category, opponents defeated, rounds won, and rounds lost.
 
 Given a tournament result belonging to a weapon category, when the result is successfully added, then it is recorded under the same weapon category. 
 
@@ -136,6 +136,42 @@ As a tournament organizer, I want the rating system to load previously saved dat
 #### Error Criteria
 
 1. Given a save file that is not valid or contains data that would break the rating system's collection invariant, when the application tries to load it, then the operation reports an error outcome and the invalid data is not restored.
+
+### Story 7: View player competitive profile
+
+#### Statement
+
+As a HMA player or organizer, I want to view a player's long-term competitive performance for each weapon category, so that I can understand their performance beyond individual tournament results.
+
+#### Success Criteria
+
+1. Given a player with tournament results in one or more weapon categories, when I view their competitive profile, then I can see which weapon categories they have competed in.
+2. Given a player with tournament results in a weapon category, when I view that weapon's performance, then I can see the player's accumulated rating for that weapon.
+3. Given a player with multiple tournament results in a weapon category, when I view their competitive profile, then I can see the tournament results that contribute to that weapon's rating.
+4. Given a player with tournament results, when I view their competitive profile, then I can see their accumulated rounds won and accumulated rounds lost.
+
+#### Error Criteria
+
+1. Given a player id that is not registered, when I request that player's competitive profile, then the operation reports an error outcome.
+
+
+### Story 8: Join a club and view club rating
+
+#### Statement
+
+As a HMA player, I want to join a club and view the club's accumulated rating for a weapon category, so that clubs can compare their members' long-term competitive performance.
+
+#### Success Criteria
+
+1. Given a registered player and an existing club, when the player joins that club, then the player becomes a member of that club.
+2. Given a club containing registered players with results in a weapon category, when I request the club's rating for that weapon, then the club rating is calculated from the ratings of its members in that weapon category.
+3. Given that a club member records new tournament results, when the club rating is viewed again, then the updated player rating contributes to the club rating.
+4. Given players with tournament results in different weapon categories, when I request a club rating for one weapon, then only ratings from that weapon category contribute to the club rating.
+
+#### Error Criteria
+
+1. Given a player id or club id that does not exist, when I try to add that player to the club, then the operation reports an error outcome and the club membership is unchanged.
+2. Given a club with no members having tournament results for the requested weapon category, when I request the club rating for that weapon, then the operation reports an error outcome.
 
 ### Project Specification
 

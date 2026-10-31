@@ -1,9 +1,4 @@
-import {
-	Player,
-	RatingSystem,
-	TournamentResult,
-	type WeaponCategory,
-} from "../hma";
+import { Player, RatingSystem, TournamentResult, type WeaponCategory } from "../hma";
 import type { Result } from "../result";
 import { readJsonFile, writeJsonFile } from "./persistence";
 
@@ -53,9 +48,7 @@ function isWeaponCategory(value: unknown): value is WeaponCategory {
  * @param value untrusted JSON data
  * @returns the reconstructed result, or an error when the data is malformed
  */
-function loadTournamentResult(
-	value: unknown,
-): Result<TournamentResult, string> {
+function loadTournamentResult(value: unknown): Result<TournamentResult, string> {
 	if (!isObject(value)) {
 		return { ok: false, error: "tournament result must be an object" };
 	}
@@ -104,11 +97,7 @@ function loadPlayer(value: unknown): Result<Player, string> {
 		return { ok: false, error: "player must be an object" };
 	}
 
-	if (
-		typeof value.id !== "string" ||
-		typeof value.name !== "string" ||
-		typeof value.registeredTime !== "string"
-	) {
+	if (typeof value.id !== "string" || typeof value.name !== "string" || typeof value.registeredTime !== "string") {
 		return {
 			ok: false,
 			error: "player information is invalid",
@@ -122,11 +111,7 @@ function loadPlayer(value: unknown): Result<Player, string> {
 		};
 	}
 
-	const player = new Player(
-		value.id,
-		value.name,
-		value.registeredTime,
-	);
+	const player = new Player(value.id, value.name, value.registeredTime);
 
 	for (const savedResult of value.results) {
 		const loaded = loadTournamentResult(savedResult);
@@ -155,9 +140,7 @@ function loadPlayer(value: unknown): Result<Player, string> {
  * @returns the reconstructed rating system, or an error when the saved data
  *   is malformed or would break a model invariant
  */
-export function loadRatingSystem(
-	value: unknown,
-): Result<RatingSystem, string> {
+export function loadRatingSystem(value: unknown): Result<RatingSystem, string> {
 	if (!isObject(value) || !Array.isArray(value.players)) {
 		return {
 			ok: false,
@@ -213,13 +196,8 @@ function savedData(system: RatingSystem): unknown {
  * @param service the application service
  * @returns ok after the file is written, or an error when saving fails
  */
-export function saveService(
-	service: AppService,
-): Promise<Result<void, string>> {
-	return writeJsonFile(
-		service.saveFile,
-		savedData(service.system),
-	);
+export function saveService(service: AppService): Promise<Result<void, string>> {
+	return writeJsonFile(service.saveFile, savedData(service.system));
 }
 
 /**
@@ -230,9 +208,7 @@ export function saveService(
  * @param saveFile path of the JSON persistence file
  * @returns the service handlers will be given
  */
-export async function startService(
-	saveFile: string = "data/hma-rating.json",
-): Promise<AppService> {
+export async function startService(saveFile: string = "data/hma-rating.json"): Promise<AppService> {
 	const read = await readJsonFile(saveFile);
 
 	if (!read.ok) {

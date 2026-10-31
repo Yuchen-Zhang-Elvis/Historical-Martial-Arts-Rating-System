@@ -1,16 +1,5 @@
-import {
-	type HttpRequest,
-	type HttpResponse,
-	type Route,
-	respond,
-} from "./framework/router";
-import {
-	addPlayer,
-	addTournamentResult,
-	getPlayer,
-	getWeaponRanking,
-	listPlayers,
-} from "./handlers";
+import { type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
+import { addPlayer, addTournamentResult, getPlayer, getWeaponRanking, listPlayers } from "./handlers";
 import type { AppService } from "./service";
 
 /**
@@ -45,10 +34,7 @@ export const routes: Route<AppService>[] = [
  * @param service the application service
  * @returns 200 with the service name
  */
-export function getHealth(
-	_request: HttpRequest,
-	service: AppService,
-): HttpResponse {
+export function getHealth(_request: HttpRequest, service: AppService): HttpResponse {
 	return respond(200, {
 		ok: true,
 		service: service.name,

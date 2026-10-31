@@ -1,18 +1,6 @@
-import {
-	Player,
-	TournamentResult,
-	type WeaponCategory,
-} from "../hma";
-import {
-	fail,
-	type HttpRequest,
-	type HttpResponse,
-	respond,
-} from "./framework/router";
-import {
-	saveService,
-	type AppService,
-} from "./service";
+import { Player, TournamentResult, type WeaponCategory } from "../hma";
+import { fail, type HttpRequest, type HttpResponse, respond } from "./framework/router";
+import { type AppService, saveService } from "./service";
 
 /**
  * Checks whether an unknown value is a non-null object and not an array.
@@ -21,11 +9,7 @@ import {
  * @returns true when the value is an object that can contain named fields
  */
 function isObject(value: unknown): value is Record<string, unknown> {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		!Array.isArray(value)
-	);
+	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -79,13 +63,8 @@ function playerData(player: Player): object {
  * @param service the application service containing the rating system
  * @returns 200 with all registered players
  */
-export function listPlayers(
-	_request: HttpRequest,
-	service: AppService,
-): HttpResponse {
-	const players = service.system
-		.getPlayersList()
-		.map((player) => playerData(player));
+export function listPlayers(_request: HttpRequest, service: AppService): HttpResponse {
+	const players = service.system.getPlayersList().map((player) => playerData(player));
 
 	return respond(200, players);
 }
@@ -99,10 +78,7 @@ export function listPlayers(
  * @param service the application service containing the rating system
  * @returns 200 with the player, or 404 when the player does not exist
  */
-export function getPlayer(
-	request: HttpRequest,
-	service: AppService,
-): HttpResponse {
+export function getPlayer(request: HttpRequest, service: AppService): HttpResponse {
 	const result = service.system.getPlayer(request.params.id);
 
 	if (!result.ok) {
@@ -124,10 +100,7 @@ export function getPlayer(
  * @returns 201 with the added player; 400 for a malformed body;
  *   409 for a duplicate player id; 500 when the updated system cannot be saved
  */
-export async function addPlayer(
-	request: HttpRequest,
-	service: AppService,
-): Promise<HttpResponse> {
+export async function addPlayer(request: HttpRequest, service: AppService): Promise<HttpResponse> {
 	if (!isObject(request.body)) {
 		return fail(400, "player body must be an object");
 	}
@@ -140,11 +113,7 @@ export async function addPlayer(
 		return fail(400, "player information is invalid");
 	}
 
-	const player = new Player(
-		request.body.id,
-		request.body.name,
-		request.body.registeredTime,
-	);
+	const player = new Player(request.body.id, request.body.name, request.body.registeredTime);
 
 	const added = service.system.addPlayer(player);
 
@@ -175,10 +144,7 @@ export async function addPlayer(
  * @returns 201 with the recorded result; 400 for malformed or invalid
  *   tournament data; 404 for an unknown player; 500 when saving fails
  */
-export async function addTournamentResult(
-	request: HttpRequest,
-	service: AppService,
-): Promise<HttpResponse> {
+export async function addTournamentResult(request: HttpRequest, service: AppService): Promise<HttpResponse> {
 	if (!isObject(request.body)) {
 		return fail(400, "tournament result body must be an object");
 	}
@@ -201,10 +167,7 @@ export async function addTournamentResult(
 		request.body.roundsLost,
 	);
 
-	const added = service.system.addTournamentResult(
-		request.params.id,
-		result,
-	);
+	const added = service.system.addTournamentResult(request.params.id, result);
 
 	if (!added.ok) {
 		if (added.error === "player dosn't exist") {
@@ -241,10 +204,7 @@ export async function addTournamentResult(
  * @returns 200 with the ranking; 400 for an unsupported weapon category;
  *   404 when there is no ranking data for the requested weapon
  */
-export function getWeaponRanking(
-	request: HttpRequest,
-	service: AppService,
-): HttpResponse {
+export function getWeaponRanking(request: HttpRequest, service: AppService): HttpResponse {
 	const weapon = request.params.weapon;
 
 	if (!isWeaponCategory(weapon)) {

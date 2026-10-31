@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
+import { RatingSystem } from "../src/hma";
 import { dispatch } from "../src/server/framework/router";
 import { routes } from "../src/server/routes";
 import type { AppService } from "../src/server/service";
-import { RatingSystem } from "../src/hma";
 
 // An example endpoint You won't need this until Phase 2,
 // so you can comment this out for now if you would like.
