@@ -155,23 +155,46 @@ As a HMA player or organizer, I want to view a player's long-term competitive pe
 1. Given a player id that is not registered, when I request that player's competitive profile, then the operation reports an error outcome.
 
 
-### Story 8: Join a club and view club rating
+### Story 8: Club Management and Rating
 
 #### Statement
 
-As a HMA player, I want to join a club and view the club's accumulated rating for a weapon category, so that clubs can compare their members' long-term competitive performance.
+As an HMA user, I want to create, join, leave, and delete clubs, and view club rankings for different weapon categories, so that I can participate in a club and compare its members' long-term competitive performance.
+
+A player can only belong to one club at a time. Club ratings are calculated from the accumulated ratings of their members.
 
 #### Success Criteria
 
-1. Given a registered player and an existing club, when the player joins that club, then the player becomes a member of that club.
-2. Given a club containing registered players with results in a weapon category, when I request the club's rating for that weapon, then the club rating is calculated from the ratings of its members in that weapon category.
-3. Given that a club member records new tournament results, when the club rating is viewed again, then the updated player rating contributes to the club rating.
-4. Given players with tournament results in different weapon categories, when I request a club rating for one weapon, then only ratings from that weapon category contribute to the club rating.
+1. Given a valid club ID and name, when I create a club, then the club is registered and appears in the club list.
+
+2. Given an existing club, when I delete it, then the club is removed without deleting its players or tournament results.
+
+3. Given a registered player who does not belong to a club, when the player joins an existing club, then the player becomes a member of that club.
+
+4. Given a player who belongs to a club, when the player leaves that club, then the player is removed from its member list and can join another club.
+
+5. Given a club containing members with tournament results, when I request the club rating for a weapon category, then the rating is calculated as the sum of its members' accumulated ratings for that weapon.
+
+6. Given that a club member records new tournament results, when the club rating is viewed again, then the updated player rating contributes to the club rating.
+
+7. Given players with results in different weapon categories, when I request a club rating for one weapon, then only results from that weapon category contribute.
+
+8. Given existing clubs, when I view the club rankings for a selected weapon, then clubs with ratings are displayed in descending order. Selecting a club shows its members.
 
 #### Error Criteria
 
-1. Given a player id or club id that does not exist, when I try to add that player to the club, then the operation reports an error outcome and the club membership is unchanged.
-2. Given a club with no members having tournament results for the requested weapon category, when I request the club rating for that weapon, then the operation reports an error outcome.
+1. Given an existing club ID, when I try to create another club with the same ID, then the operation reports an error and no duplicate club is created.
+
+2. Given a club ID that does not exist, when I try to delete that club, then the operation reports an error and no club is removed.
+
+3. Given a player ID or club ID that does not exist, when I try to join a club, then the operation reports an error and club membership is unchanged.
+
+4. Given a player who already belongs to a club, when the player attempts to join another club without leaving the current one, then the operation reports an error.
+
+5. Given a player who is not a member of the requested club, when the player attempts to leave, then the operation reports an error and membership is unchanged.
+
+6. Given a club with no members having tournament results for the requested weapon, when I request its rating, then the operation reports an error.
+
 
 ### Project Specification
 

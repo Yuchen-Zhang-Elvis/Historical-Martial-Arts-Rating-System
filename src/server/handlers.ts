@@ -1,4 +1,4 @@
-import { Player, TournamentResult, type WeaponCategory } from "../hma";
+import { Club, Player, TournamentResult, type WeaponCategory } from "../hma";
 import { fail, type HttpRequest, type HttpResponse, respond } from "./framework/router";
 import { type AppService, saveService } from "./service";
 
@@ -234,4 +234,190 @@ export function getPlayerProfile(
     const profile = playerResult.value.getCompetitiveProfile();
 
     return respond(200, profile);
+}
+
+/** ==================== Story 8: Club ==================== */
+/**
+ * GET /clubs
+ *
+ * Returns all existing clubs and their members.
+ *
+ * @param _request the HTTP request
+ * @param service the application service
+ * @returns 200 with all clubs
+ */
+export function listClubs(_request: HttpRequest, service: AppService): HttpResponse {
+    const clubs = service.system.getClubsList().map((club) => ({
+        id: club.getId(),
+        name: club.getName(),
+        memberIds: club.getMembers().map((player) => player.getId()),
+    }));
+
+    return respond(200, clubs);
+}
+
+/**
+ * POST /clubs/:id/members
+ *
+ * Adds a registered player to an existing club.
+ *
+ * @param request params.id contains the club id and body contains playerId
+ * @param service the application service
+ * @returns 201 when joined; 400 for invalid body; 404 for unknown ids;
+ *   409 when already in a club; 500 when saving fails
+ */
+export async function joinClub(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+    if (!isObject(request.body) || typeof request.body.playerId !== "string") {
+        return fail(400, "playerId must be a string");
+    }
+
+    const joined = service.system.joinClub(request.params.id, request.body.playerId);
+
+    if (!joined.ok) {
+        if (joined.error === "club doesn't exist" || joined.error === "player dosn't exist") {
+            return fail(404, joined.error);
+        }
+
+        return fail(409, joined.error);
+    }
+
+    const saved = await saveService(service);
+
+    if (!saved.ok) {
+        return fail(500, saved.error);
+    }
+
+    return respond(201, {
+        clubId: request.params.id,
+        playerId: joined.value.getId(),
+    });
+}
+
+/**
+ * DELETE /clubs/:id/members/:playerId
+ *
+ * Removes a player from a club.
+ *
+ * @param request params.id contains club id and params.playerId contains player id
+ * @param service the application service
+ * @returns 200 when removed; 404 for unknown club or non-member;
+ *   500 when saving fails
+ */
+export async function leaveClub(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+    const removed = service.system.leaveClub(request.params.id, request.params.playerId);
+
+    if (!removed.ok) {
+        return fail(404, removed.error);
+    }
+
+    const saved = await saveService(service);
+
+    if (!saved.ok) {
+        return fail(500, saved.error);
+    }
+
+    return respond(200, {
+        clubId: request.params.id,
+        playerId: removed.value.getId(),
+    });
+}
+
+/**
+ * GET /clubs/:id/ratings/:weapon
+ *
+ * Returns the accumulated club rating for one weapon category.
+ *
+ * @param request params.id contains club id and params.weapon contains weapon
+ * @param service the application service
+ * @returns 200 with club rating; 400 for invalid weapon;
+ *   404 for unknown club or missing rating data
+ */
+export function getClubRating(request: HttpRequest, service: AppService): HttpResponse {
+    const weapon = request.params.weapon;
+
+    if (!isWeaponCategory(weapon)) {
+        return fail(400, "invalid weapon category");
+    }
+
+    const rating = service.system.getClubWeaponRating(request.params.id, weapon);
+
+    if (!rating.ok) {
+        return fail(404, rating.error);
+    }
+
+    return respond(200, {
+        clubId: request.params.id,
+        weapon: weapon,
+        rating: rating.value,
+    });
+}
+
+
+/**
+ * POST /clubs
+ *
+ * Creates a new club and saves the updated system.
+ *
+ * @param request body contains id and name
+ * @param service the application service
+ * @returns 201 when created; 400 for invalid data;
+ *   409 for duplicate id; 500 when saving fails
+ */
+export async function addClub(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+    if (
+        !isObject(request.body) ||
+        typeof request.body.id !== "string" ||
+        typeof request.body.name !== "string"
+    ) {
+        return fail(400, "club information is invalid");
+    }
+
+    const club = new Club(request.body.id, request.body.name);
+
+    const added = service.system.addClub(club);
+
+    if (!added.ok) {
+        return fail(409, added.error);
+    }
+
+    const saved = await saveService(service);
+
+    if (!saved.ok) {
+        return fail(500, saved.error);
+    }
+
+    return respond(201, {
+        id: club.getId(),
+        name: club.getName(),
+        memberIds: [],
+    });
+}
+
+/**
+ * DELETE /clubs/:id
+ *
+ * Deletes an existing club and saves the updated system.
+ *
+ * @param request params.id contains the club id
+ * @param service the application service
+ * @returns 200 when deleted; 404 for unknown club;
+ *   500 when saving fails
+ */
+export async function removeClub(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+    const removed = service.system.removeClub(request.params.id);
+
+    if (!removed.ok) {
+        return fail(404, removed.error);
+    }
+
+    const saved = await saveService(service);
+
+    if (!saved.ok) {
+        return fail(500, saved.error);
+    }
+
+    return respond(200, {
+        id: removed.value.getId(),
+        name: removed.value.getName(),
+    });
 }

@@ -287,15 +287,19 @@ export class Player {
  *
  * INVARIANTS:
  * - every player has a unique id
+ * - every club has a unique id
+ * - a player can belong to at most one club
  */
 export class RatingSystem {
 	private players: Player[];
+	private clubs: Club[];
 
 	/**
 	 * create rating system
 	 */
 	public constructor() {
 		this.players = [];
+		this.clubs = [];
 	}
 
 	/**
@@ -397,6 +401,238 @@ export class RatingSystem {
 			ok: true,
 			value: ranking,
 		};
+	}
+
+
+	/**
+	 * Returns all registered clubs.
+	 *
+	 * @returns {Club[]} a copy of the club list
+	 */
+	public getClubsList(): Club[] {
+		return this.clubs.slice();
+	}
+
+	/**
+	 * Finds a club by id.
+	 *
+	 * @param id the requested club id
+	 * @returns {Result<Club, string>} the club or an error
+	 */
+	public getClub(id: string): Result<Club, string> {
+		const club = this.clubs.find((c) => c.getId() === id);
+
+		if (club === undefined) {
+			return { ok: false, error: "club doesn't exist" };
+		}
+
+		return { ok: true, value: club };
+	}
+
+	/**
+	 * Registers a new club.
+	 * Intended for maintainer-side management.
+	 *
+	 * @param club the club to register
+	 * @returns {Result<Club, string>} the added club or an error
+	 */
+	public addClub(club: Club): Result<Club, string> {
+		if (this.clubs.some((c) => c.getId() === club.getId())) {
+			return { ok: false, error: "club id already exists" };
+		}
+
+		if (club.getMembers().length !== 0) {
+			return { ok: false, error: "new club must have no members" };
+		}
+
+		this.clubs.push(club);
+		return { ok: true, value: club };
+	}
+
+	/**
+	 * Deletes a club.
+	 * Intended for maintainer-side management.
+	 *
+	 * @param clubId the club id
+	 * @returns {Result<Club, string>} the removed club or an error
+	 */
+	public removeClub(clubId: string): Result<Club, string> {
+		const club = this.getClub(clubId);
+
+		if (!club.ok) {
+			return { ok: false, error: club.error };
+		}
+
+		this.clubs = this.clubs.filter((c) => c.getId() !== clubId);
+		return { ok: true, value: club.value };
+	}
+
+	/**
+	 * Adds a registered player to a club.
+	 * A player can only belong to one club at a time.
+	 *
+	 * @param clubId the club id
+	 * @param playerId the player id
+	 * @returns {Result<Player, string>} the member or an error
+	 */
+	public joinClub(clubId: string, playerId: string): Result<Player, string> {
+		const club = this.getClub(clubId);
+		if (!club.ok) {
+			return { ok: false, error: club.error };
+		}
+
+		const player = this.getPlayer(playerId);
+		if (!player.ok) {
+			return { ok: false, error: player.error };
+		}
+
+		const alreadyJoined = this.clubs.some((c) =>
+			c.getMembers().some((p) => p.getId() === playerId)
+		);
+
+		if (alreadyJoined) {
+			return { ok: false, error: "player already belongs to a club" };
+		}
+
+		return club.value.addMember(player.value);
+	}
+
+	/**
+	 * Removes a player from their club.
+	 *
+	 * @param clubId the club id
+	 * @param playerId the player id
+	 * @returns {Result<Player, string>} the removed player or an error
+	 */
+	public leaveClub(clubId: string, playerId: string): Result<Player, string> {
+		const club = this.getClub(clubId);
+
+		if (!club.ok) {
+			return { ok: false, error: club.error };
+		}
+
+		return club.value.removeMember(playerId);
+	}
+
+	/**
+	 * Calculates one club's rating for a weapon.
+	 *
+	 * @param clubId the club id
+	 * @param weapon the weapon category
+	 * @returns {Result<number, string>} club rating or an error
+	 */
+	public getClubWeaponRating(
+		clubId: string,
+		weapon: WeaponCategory,
+	): Result<number, string> {
+		const club = this.getClub(clubId);
+
+		if (!club.ok) {
+			return { ok: false, error: club.error };
+		}
+
+		return club.value.getWeaponRating(weapon);
+	}
+
+}
+
+/**
+ * A club containing registered players.
+ *
+ * INVARIANTS:
+ * - every member has a unique player id
+ */
+export class Club {
+	private id: string;
+	private name: string;
+	private members: Player[];
+
+	/**
+	 * Creates a club with no members.
+	 *
+	 * @param id the club id
+	 * @param name the club name
+	 */
+	public constructor(id: string, name: string) {
+		this.id = id;
+		this.name = name;
+		this.members = [];
+	}
+
+	/**
+	 * @returns {string} the club id
+	 */
+	public getId(): string {
+		return this.id;
+	}
+
+	/**
+	 * @returns {string} the club name
+	 */
+	public getName(): string {
+		return this.name;
+	}
+
+	/**
+	 * @returns {Player[]} a copy of the member list
+	 */
+	public getMembers(): Player[] {
+		return this.members.slice();
+	}
+
+	/**
+	 * Adds a player to this club.
+	 *
+	 * @param player the player to add
+	 * @returns {Result<Player, string>} the added player or an error
+	 */
+	public addMember(player: Player): Result<Player, string> {
+		if (this.members.some((p) => p.getId() === player.getId())) {
+			return { ok: false, error: "player already in club" };
+		}
+
+		this.members.push(player);
+		return { ok: true, value: player };
+	}
+
+	/**
+	 * Removes a member from this club.
+	 *
+	 * @param playerId the player id
+	 * @returns {Result<Player, string>} the removed player or an error
+	 */
+	public removeMember(playerId: string): Result<Player, string> {
+		const player = this.members.find((p) => p.getId() === playerId);
+
+		if (player === undefined) {
+			return { ok: false, error: "player is not a member of this club" };
+		}
+
+		this.members = this.members.filter((p) => p.getId() !== playerId);
+		return { ok: true, value: player };
+	}
+
+	/**
+	 * Calculates the club's accumulated rating for one weapon.
+	 *
+	 * @param weapon the weapon category
+	 * @returns {Result<number, string>} club rating or an error
+	 */
+	public getWeaponRating(weapon: WeaponCategory): Result<number, string> {
+		const eligible = this.members.filter((player) =>
+			player.getResults().some((result) => result.getWeapon() === weapon)
+		);
+
+		if (eligible.length === 0) {
+			return { ok: false, error: "no club rating data for this weapon" };
+		}
+
+		const rating = eligible.reduce(
+			(total, player) => total + player.getWeaponRating(weapon),
+			0
+		);
+
+		return { ok: true, value: rating };
 	}
 }
 

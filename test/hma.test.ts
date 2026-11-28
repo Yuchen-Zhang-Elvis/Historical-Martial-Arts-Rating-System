@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Player, RatingSystem, TournamentResult } from "../src/hma";
+import { Player, RatingSystem, TournamentResult, Club} from "../src/hma";
 
 describe("Story 1 View registered player", () => {
 	test("New rating with emptylist", () => {
@@ -343,4 +343,172 @@ describe("Story 7: Player competitive profile", () => {
 		expect(profile.totalRoundsWon).to.equal(0);
 		expect(profile.totalRoundsLost).to.equal(0);
 	});
+});
+
+describe("Story 8: Club membership and rating", () => {
+    test("can create and remove a club", () => {
+        const system = new RatingSystem();
+        const club = new Club("c1", "Vancouver HEMA");
+
+        expect(system.addClub(club).ok).toBe(true);
+        expect(system.getClubsList()).toHaveLength(1);
+
+        expect(system.removeClub("c1").ok).toBe(true);
+        expect(system.getClubsList()).toHaveLength(0);
+    });
+
+    test("player can join and leave a club", () => {
+        const system = new RatingSystem();
+        system.addPlayer(new Player("p1", "Alice", "2026-11-28"));
+        system.addClub(new Club("c1", "Club A"));
+
+        expect(system.joinClub("c1", "p1").ok).toBe(true);
+
+        const club = system.getClub("c1");
+        expect(club.ok).toBe(true);
+
+        if (club.ok) {
+            expect(club.value.getMembers()).toHaveLength(1);
+            expect(club.value.getMembers()[0]?.getId()).toBe("p1");
+        }
+
+        expect(system.leaveClub("c1", "p1").ok).toBe(true);
+
+        if (club.ok) {
+            expect(club.value.getMembers()).toHaveLength(0);
+        }
+    });
+
+    test("player cannot join two clubs at the same time", () => {
+        const system = new RatingSystem();
+        system.addPlayer(new Player("p1", "Alice", "2026-11-28"));
+        system.addClub(new Club("c1", "Club A"));
+        system.addClub(new Club("c2", "Club B"));
+
+        expect(system.joinClub("c1", "p1").ok).toBe(true);
+
+        const result = system.joinClub("c2", "p1");
+
+        expect(result).toEqual({
+            ok: false,
+            error: "player already belongs to a club",
+        });
+
+        const clubB = system.getClub("c2");
+
+        if (clubB.ok) {
+            expect(clubB.value.getMembers()).toHaveLength(0);
+        }
+
+        expect(system.leaveClub("c1", "p1").ok).toBe(true);
+        expect(system.joinClub("c2", "p1").ok).toBe(true);
+    });
+
+    test("joining with an invalid player or club ID fails", () => {
+        const system = new RatingSystem();
+        system.addPlayer(new Player("p1", "Alice", "2026-11-28"));
+        system.addClub(new Club("c1", "Club A"));
+
+        expect(system.joinClub("missing", "p1").ok).toBe(false);
+        expect(system.joinClub("c1", "missing").ok).toBe(false);
+
+        const club = system.getClub("c1");
+
+        if (club.ok) {
+            expect(club.value.getMembers()).toHaveLength(0);
+        }
+    });
+
+    test("player cannot leave a club they do not belong to", () => {
+        const system = new RatingSystem();
+        system.addPlayer(new Player("p1", "Alice", "2026-11-28"));
+        system.addClub(new Club("c1", "Club A"));
+        system.addClub(new Club("c2", "Club B"));
+
+        system.joinClub("c1", "p1");
+
+        const result = system.leaveClub("c2", "p1");
+
+        expect(result).toEqual({
+            ok: false,
+            error: "player is not a member of this club",
+        });
+
+        const club = system.getClub("c1");
+
+        if (club.ok) {
+            expect(club.value.getMembers()).toHaveLength(1);
+        }
+    });
+
+    test("club rating sums members' ratings for the selected weapon", () => {
+        const system = new RatingSystem();
+
+        system.addPlayer(new Player("p1", "Alice", "2026-11-28"));
+        system.addPlayer(new Player("p2", "Bob", "2026-11-28"));
+        system.addPlayer(new Player("p3", "Charlie", "2026-11-28"));
+
+        system.addClub(new Club("c1", "Club A"));
+
+        system.joinClub("c1", "p1");
+        system.joinClub("c1", "p2");
+        system.joinClub("c1", "p3");
+
+        system.addTournamentResult(
+            "p1",
+            new TournamentResult("e1", "longsword", 2, 6, 2)
+        );
+
+        system.addTournamentResult(
+            "p2",
+            new TournamentResult("e2", "longsword", 1, 3, 1)
+        );
+
+        system.addTournamentResult(
+            "p3",
+            new TournamentResult("e3", "rapier", 1, 2, 0)
+        );
+
+        expect(system.getClubWeaponRating("c1", "longsword")).toEqual({
+            ok: true,
+            value: 40,
+        });
+
+        expect(system.getClubWeaponRating("c1", "rapier")).toEqual({
+            ok: true,
+            value: 25,
+        });
+
+        system.addTournamentResult(
+            "p1",
+            new TournamentResult("e4", "longsword", 1, 2, 0)
+        );
+
+        expect(system.getClubWeaponRating("c1", "longsword")).toEqual({
+            ok: true,
+            value: 65,
+        });
+
+        expect(system.getClubWeaponRating("c1", "rapier")).toEqual({
+            ok: true,
+            value: 25,
+        });
+    });
+
+    test("club rating fails when no member has results for the weapon", () => {
+        const system = new RatingSystem();
+
+        system.addPlayer(new Player("p1", "Alice", "2026-11-28"));
+        system.addClub(new Club("c1", "Club A"));
+        system.joinClub("c1", "p1");
+
+        const result = system.getClubWeaponRating("c1", "longsword");
+
+        expect(result).toEqual({
+            ok: false,
+            error: "no club rating data for this weapon",
+        });
+
+        expect(system.getClubWeaponRating("missing", "longsword").ok).toBe(false);
+    });
 });

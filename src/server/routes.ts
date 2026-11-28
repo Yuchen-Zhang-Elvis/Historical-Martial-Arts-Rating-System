@@ -1,5 +1,18 @@
 import { type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
-import { addPlayer, addTournamentResult, getPlayer, getWeaponRanking, listPlayers, getPlayerProfile} from "./handlers";
+import { 
+	addPlayer, 
+	addTournamentResult, 
+	getPlayer, 
+	getWeaponRanking, 
+	listPlayers, 
+	getPlayerProfile, 
+	listClubs,
+    joinClub,
+    leaveClub,
+    getClubRating,
+	addClub,
+	removeClub,
+} from "./handlers";
 import type { AppService } from "./service";
 
 /**
@@ -23,10 +36,42 @@ export const routes: Route<AppService>[] = [
 		pattern: "/rankings/:weapon",
 		handler: getWeaponRanking,
 	},
+	//Story 7: player profiles
 	{
 		method: "GET",
 		pattern: "/players/:id/profile",
 		handler: getPlayerProfile,
+	},
+	// Story 8: Club membership and rating
+    {
+        method: "GET",
+        pattern: "/clubs",
+        handler: listClubs,
+    },
+    {
+        method: "POST",
+        pattern: "/clubs/:id/members",
+        handler: joinClub,
+    },
+    {
+        method: "DELETE",
+        pattern: "/clubs/:id/members/:playerId",
+        handler: leaveClub,
+    },
+    {
+        method: "GET",
+        pattern: "/clubs/:id/ratings/:weapon",
+        handler: getClubRating,
+    },
+	{ 
+		method: "POST", 
+		pattern: "/clubs", 
+		handler: addClub 
+	},
+	{ 
+		method: "DELETE", 
+		pattern: "/clubs/:id", 
+		handler: removeClub 
 	},
 ];
 
