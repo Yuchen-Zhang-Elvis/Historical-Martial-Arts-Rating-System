@@ -262,3 +262,85 @@ describe("Story 4 getrate and ranking", () => {
 		expect(result.calculateEventScore()).toBe(0);
 	});
 });
+
+describe("Story 7: Player competitive profile", () => {
+	test("returns correct profile with multiple weapon categories", () => {
+		const system = new RatingSystem();
+		const player = new Player("p1", "Alice", "2026-11-27");
+
+		system.addPlayer(player);
+
+		system.addTournamentResult(
+			"p1",
+			new TournamentResult("event1", "longsword", 2, 6, 2)
+		);
+
+		system.addTournamentResult(
+			"p1",
+			new TournamentResult("event2", "longsword", 1, 2, 0)
+		);
+
+		system.addTournamentResult(
+			"p1",
+			new TournamentResult("event3", "rapier", 1, 3, 1)
+		);
+
+		const result = system.getPlayer("p1");
+
+		expect(result.ok).to.equal(true);
+		if (!result.ok) {
+			return;
+		}
+
+		const profile = result.value.getCompetitiveProfile();
+
+		expect(profile).to.deep.equal({
+			id: "p1",
+			name: "Alice",
+			registeredTime: "2026-11-27",
+			weaponRatings: [
+				{ weapon: "longsword", rating: 50 },
+				{ weapon: "rapier", rating: 15 },
+			],
+			results: [
+				{
+					eventId: "event1",
+					weapon: "longsword",
+					opponentsDefeated: 2,
+					roundsWon: 6,
+					roundsLost: 2,
+					eventScore: 25,
+				},
+				{
+					eventId: "event2",
+					weapon: "longsword",
+					opponentsDefeated: 1,
+					roundsWon: 2,
+					roundsLost: 0,
+					eventScore: 25,
+				},
+				{
+					eventId: "event3",
+					weapon: "rapier",
+					opponentsDefeated: 1,
+					roundsWon: 3,
+					roundsLost: 1,
+					eventScore: 15,
+				},
+			],
+			totalRoundsWon: 11,
+			totalRoundsLost: 3,
+		});
+	});
+
+	test("returns an empty profile for a player with no results", () => {
+		const player = new Player("p2", "Bob", "2026-11-27");
+
+		const profile = player.getCompetitiveProfile();
+
+		expect(profile.weaponRatings).to.deep.equal([]);
+		expect(profile.results).to.deep.equal([]);
+		expect(profile.totalRoundsWon).to.equal(0);
+		expect(profile.totalRoundsLost).to.equal(0);
+	});
+});

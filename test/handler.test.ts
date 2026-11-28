@@ -238,3 +238,69 @@ describe("Story 6: Load and restore rating system state", () => {
 		await expect(startService(saveFile)).rejects.toThrow();
 	});
 });
+
+describe("Story 7: View player competitive profile", () => {
+	test("GET /players/:id/profile returns the player profile", async () => {
+		await dispatch(routes, service, "POST", "/players", {
+			id: "p1",
+			name: "Alice",
+			registeredTime: "2026-10-30",
+		});
+
+		await dispatch(routes, service, "POST", "/players/p1/results", {
+			eventId: "event1",
+			weapon: "longsword",
+			opponentsDefeated: 2,
+			roundsWon: 6,
+			roundsLost: 2,
+		});
+
+		const response = await dispatch(
+			routes,
+			service,
+			"GET",
+			"/players/p1/profile",
+			undefined,
+		);
+
+		expect(response.status).toBe(200);
+		expect(response.body).toEqual({
+			id: "p1",
+			name: "Alice",
+			registeredTime: "2026-10-30",
+			weaponRatings: [
+				{
+					weapon: "longsword",
+					rating: 25,
+				},
+			],
+			results: [
+				{
+					eventId: "event1",
+					weapon: "longsword",
+					opponentsDefeated: 2,
+					roundsWon: 6,
+					roundsLost: 2,
+					eventScore: 25,
+				},
+			],
+			totalRoundsWon: 6,
+			totalRoundsLost: 2,
+		});
+	});
+
+	test("GET profile returns 404 for unknown player", async () => {
+		const response = await dispatch(
+			routes,
+			service,
+			"GET",
+			"/players/missing/profile",
+			undefined,
+		);
+
+		expect(response.status).toBe(404);
+		expect(response.body).toEqual({
+			error: "player dosn't exist",
+		});
+	});
+});

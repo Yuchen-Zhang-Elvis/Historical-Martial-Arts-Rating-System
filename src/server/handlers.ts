@@ -219,3 +219,19 @@ export function getWeaponRanking(request: HttpRequest, service: AppService): Htt
 
 	return respond(200, ranking.value);
 }
+
+/** ==================== Story 7: View player profiles ==================== */
+export function getPlayerProfile(
+    request: HttpRequest,
+    service: AppService,
+): HttpResponse {
+    const playerResult = service.system.getPlayer(request.params.id);
+
+    if (!playerResult.ok) {
+        return fail(404, playerResult.error);
+    }
+
+    const profile = playerResult.value.getCompetitiveProfile();
+
+    return respond(200, profile);
+}

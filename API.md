@@ -78,6 +78,18 @@ Returns the long-term ranking for one weapon category.
 | Success | `200` with a JSON array of `{ "playerId": string, "name": string, "rating": number }`, ordered from highest rating to lowest. |
 | Failures | `400` when the weapon category is not supported. `404` when no tournament results have been recorded for that weapon category. |
 
+## `GET /players/:id/profile`
+
+Returns one registered player's competitive profile, including tournament results, weapon ratings, and total rounds won and lost.
+
+| | |
+|---|---|
+| Method | `GET` |
+| Path | `/players/:id/profile` |
+| Parameters | `id` (path): the requested player id. |
+| Success | `200` with `{ "id": string, "name": string, "registeredTime": string, "weaponRatings": { "weapon": string, "rating": number }[], "results": result[], "totalRoundsWon": number, "totalRoundsLost": number }`. Each result also includes `eventScore`. |
+| Failures | `404` when the player does not exist. |
+
 ## Persistence
 
 The complete rating system is saved after a successful `POST /players` or `POST /players/:id/results`.

@@ -22,6 +22,27 @@ export type RankingEntry = {
 };
 
 /**
+ * Player profile
+ */
+export type PlayerProfile = {
+    id: string;
+    name: string;
+    registeredTime: string;
+    weaponRatings: { weapon: WeaponCategory; rating: number }[];
+    results: {
+        eventId: string;
+        weapon: WeaponCategory;
+        opponentsDefeated: number;
+        roundsWon: number;
+        roundsLost: number;
+        eventScore: number;
+    }[];
+    totalRoundsWon: number;
+    totalRoundsLost: number;
+};
+
+
+/**
  * The result of one player in one tournament.
  *
  * A tournament result stores one player's performance in one event.
@@ -216,6 +237,48 @@ export class Player {
 		return this.results
 			.filter((result) => result.getWeapon() === weapon)
 			.reduce((total, result) => total + result.calculateEventScore(), 0);
+	}
+
+	/**
+	 * Returns the player's competitive profile.
+	 *
+	 * @returns {PlayerProfile} the player's tournament history,
+	 * weapon ratings and total rounds
+	 */
+	public getCompetitiveProfile(): PlayerProfile {
+		const results = this.getResults();
+
+		const weapons = [
+			...new Set(results.map((result) => result.getWeapon())),
+		];
+
+		return {
+			id: this.getId(),
+			name: this.getName(),
+			registeredTime: this.getRegisteredTime(),
+
+			weaponRatings: weapons.map((weapon) => ({
+				weapon: weapon,
+				rating: this.getWeaponRating(weapon),
+			})),
+
+			results: results.map((result) => ({
+				eventId: result.getEventId(),
+				weapon: result.getWeapon(),
+				opponentsDefeated: result.getOpponentsDefeated(),
+				roundsWon: result.getRoundsWon(),
+				roundsLost: result.getRoundsLost(),
+				eventScore: result.calculateEventScore(),
+			})),
+
+			totalRoundsWon: results.reduce(
+				(total, result) => total + result.getRoundsWon(), 0
+			),
+
+			totalRoundsLost: results.reduce(
+				(total, result) => total + result.getRoundsLost(), 0
+			),
+		};
 	}
 }
 

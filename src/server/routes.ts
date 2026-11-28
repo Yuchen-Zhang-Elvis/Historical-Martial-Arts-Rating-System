@@ -1,5 +1,5 @@
 import { type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
-import { addPlayer, addTournamentResult, getPlayer, getWeaponRanking, listPlayers } from "./handlers";
+import { addPlayer, addTournamentResult, getPlayer, getWeaponRanking, listPlayers, getPlayerProfile} from "./handlers";
 import type { AppService } from "./service";
 
 /**
@@ -22,6 +22,11 @@ export const routes: Route<AppService>[] = [
 		method: "GET",
 		pattern: "/rankings/:weapon",
 		handler: getWeaponRanking,
+	},
+	{
+		method: "GET",
+		pattern: "/players/:id/profile",
+		handler: getPlayerProfile,
 	},
 ];
 
