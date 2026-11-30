@@ -1,19 +1,43 @@
-
 <!doctype html>
-<html lang="en">
+<html lang="en" class="intro-waiting">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090909" />
     <title>HMA Rating System</title>
 
     <style>
-        * { box-sizing: border-box; }
+        /* ==================== COLORS ==================== */
+
+        :root {
+            color-scheme: dark;
+
+            --page-bg: #090909;
+            --panel-bg: #14120f;
+            --panel-hover: #1d1913;
+
+            --gold: #d6b86f;
+            --gold-light: #ebd49b;
+            --gold-border: #75603b;
+            --gold-strong: #ae8950;
+
+            --text: #e8d5aa;
+            --muted: #b4a17e;
+            --white: #f6f3ec;
+        }
+
+        /* ==================== GENERAL LAYOUT ==================== */
+
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #202938;
+            background: var(--page-bg);
+            color: var(--text);
         }
 
         main {
@@ -22,14 +46,23 @@
             padding: 36px 20px 70px;
         }
 
-        .page { display: none; }
-        #home { display: block; }
+        .page {
+            display: none;
+        }
+
+        #home {
+            display: block;
+        }
 
         body:has(.page:target) #home:not(:target) {
             display: none;
         }
 
-        .page:target { display: block; }
+        .page:target {
+            display: block;
+        }
+
+        /* ==================== HEADINGS ==================== */
 
         .brand {
             text-align: center;
@@ -39,12 +72,42 @@
         .brand h1 {
             font-size: 38px;
             margin-bottom: 10px;
+            color: var(--gold-light);
         }
 
-        .subtitle, .hint {
-            color: #687586;
+        .subtitle,
+        .hint {
+            color: var(--muted);
             line-height: 1.6;
         }
+
+        .page-title {
+            color: var(--gold);
+            font-size: 29px;
+            margin: 0 0 10px;
+        }
+
+        .card h3 {
+            color: var(--gold);
+        }
+
+        /* ==================== NAVIGATION ==================== */
+
+        .back {
+            display: inline-block;
+            margin-bottom: 24px;
+
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            color: var(--gold-light);
+            text-decoration: underline;
+        }
+
+        /* ==================== MENU CARDS ==================== */
 
         .menu {
             display: grid;
@@ -56,89 +119,153 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
+
             min-height: 176px;
             padding: 25px;
+
             text-align: center;
             text-decoration: none;
-            color: inherit;
-            background: white;
-            border: 1px solid #dde3eb;
+
+            color: var(--gold);
+            background: var(--panel-bg);
+
+            border: 1px solid var(--gold-border);
             border-radius: 12px;
-            transition: 0.15s;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
         }
 
         .menu-card:hover {
-            border-color: #245b91;
-            background: #f7fbff;
-            transform: translateY(-2px);
+            border-color: var(--gold-light);
+            background: var(--panel-hover);
+            transform: translateY(-3px);
+
+            box-shadow: 0 0 0 1px rgba(214, 184, 111, 0.12);
         }
 
         .menu-card h2 {
             margin: 0 0 12px;
             font-size: 22px;
+            color: var(--gold);
         }
 
         .menu-card p {
             margin: 0;
-            color: #687586;
+            color: var(--muted);
             font-size: 14px;
         }
 
-        .back {
-            display: inline-block;
-            margin-bottom: 24px;
-            color: #245b91;
-            text-decoration: none;
-            font-weight: bold;
+
+        /* ==================== HOMEPAGE ICONS ==================== */
+
+        #home>.menu .menu-card {
+            min-height: 230px;
+            align-items: center;
         }
 
-        .back:hover { text-decoration: underline; }
-
-        .page-title {
-            font-size: 29px;
-            margin: 0 0 10px;
+        #home .home-icon {
+            display: block;
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            margin: 0 auto 18px;
+            flex-shrink: 0;
         }
+
+        /* ==================== CONTENT CARDS ==================== */
 
         .card {
-            background: white;
-            border: 1px solid #dde3eb;
+            background: var(--panel-bg);
+            border: 1px solid var(--gold-border);
             border-radius: 10px;
+
             padding: 24px;
             margin-top: 20px;
         }
 
-        .card h3 { margin-top: 0; }
+        .card h3 {
+            margin-top: 0;
+        }
+
+        /* ==================== FORMS ==================== */
 
         label {
             display: block;
             margin: 17px 0 6px;
             font-weight: bold;
+            color: var(--gold);
         }
 
-        input, select, button {
+        input,
+        select,
+        button {
             font: inherit;
             padding: 11px;
             border-radius: 6px;
         }
 
-        input, select {
+        input,
+        select {
             width: 100%;
-            border: 1px solid #cbd5e1;
-            background: white;
+
+            border: 1px solid var(--gold-border);
+            background: #0d0c0a;
+            color: var(--white);
         }
+
+        input:focus,
+        select:focus {
+            outline: 1px solid var(--gold-light);
+            border-color: var(--gold-light);
+        }
+
+        input::placeholder {
+            color: #93876d;
+        }
+
+        input[type="date"] {
+            color-scheme: dark;
+        }
+
+        select option {
+            color: var(--white);
+            background: #15130f;
+        }
+
+        /* ==================== BUTTONS ==================== */
 
         button {
             margin-top: 16px;
-            border: 0;
-            background: #245b91;
-            color: white;
+
+            border: 1px solid var(--gold-strong);
+            background: #241d13;
+            color: var(--white);
+
             cursor: pointer;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease;
         }
 
-        button:hover { background: #174673; }
+        button:hover {
+            background: #4a3820;
+            border-color: var(--gold-light);
+        }
 
-        button.danger { background: #a63c3c; }
-        button.danger:hover { background: #842d2d; }
+        button.danger {
+            background: #2b1c19;
+            border-color: #8b5948;
+        }
+
+        button.danger:hover {
+            background: #4a2925;
+            border-color: #c18a75;
+        }
 
         button.small {
             margin: 0;
@@ -146,18 +273,68 @@
             font-size: 13px;
         }
 
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--gold-light);
+            outline-offset: 3px;
+        }
+
+        /* ==================== STATUS MESSAGES ==================== */
+
         .status {
             min-height: 20px;
             margin-top: 14px;
         }
 
-        .status.error { color: #a63c3c; }
-        .status.success { color: #19764b; }
+        .status.error {
+            color: #ffaaa1;
+        }
+
+        .status.success {
+            color: #9fd6b0;
+        }
+
+        /* ==================== TABLES ==================== */
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+
+            border-bottom: 1px solid #4d4030;
+        }
+
+        th {
+            background: #211b14;
+            color: var(--gold-light);
+        }
+
+        td {
+            color: var(--text);
+        }
+
+        .data-list {
+            margin-top: 14px;
+        }
+
+        /* ==================== OTHER LAYOUT ==================== */
 
         .divider {
             margin: 35px 0;
             border: 0;
-            border-top: 1px solid #dde3eb;
+            border-top: 1px solid var(--gold-border);
         }
 
         .two-columns {
@@ -166,231 +343,294 @@
             gap: 20px;
         }
 
-        .table-scroll { overflow-x: auto; }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
+        [hidden] {
+            display: none !important;
         }
 
-        th, td {
-            text-align: left;
-            padding: 12px;
-            border-bottom: 1px solid #e1e5eb;
+        /* ==================== HOMEPAGE REVEAL ==================== */
+
+        /*
+         * The future intro video will end with its title aligned
+         * to the HMA Rating System heading.
+         *
+         * The HTML title stays in place and fades in.
+         * The subtitle and four menu cards gradually appear.
+         */
+
+        #home .brand h1 {
+            transition: opacity 1.05s ease;
         }
 
-        th { background: #f4f6f9; }
+        #home .brand .subtitle {
+            transition:
+                opacity 1s ease 0.22s,
+                transform 1s ease 0.22s,
+                filter 1s ease 0.22s;
+        }
 
-        .data-list { margin-top: 14px; }
+        /* Hide homepage elements before the transition. */
 
-        [hidden] { display: none !important; }
+        html.intro-waiting #home .brand h1 {
+            opacity: 0;
+        }
+
+        html.intro-waiting #home .brand .subtitle {
+            opacity: 0;
+            filter: blur(5px);
+            transform: translateY(10px);
+        }
+
+        html.intro-waiting #home>.menu .menu-card {
+            opacity: 0;
+            filter: blur(9px);
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        /* Reveal all four menu cards in sequence. */
+
+        html.intro-revealing #home>.menu .menu-card {
+            animation: revealHomeCard 1.1s ease both;
+        }
+
+        html.intro-revealing #home>.menu .menu-card:nth-child(1) {
+            animation-delay: 0.35s;
+        }
+
+        html.intro-revealing #home>.menu .menu-card:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        html.intro-revealing #home>.menu .menu-card:nth-child(3) {
+            animation-delay: 0.65s;
+        }
+
+        html.intro-revealing #home>.menu .menu-card:nth-child(4) {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes revealHomeCard {
+            from {
+                opacity: 0;
+                filter: blur(9px);
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateY(0);
+            }
+        }
+
+        /* ==================== ACCESSIBILITY ==================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #home .brand h1,
+            #home .brand .subtitle {
+                transition: none;
+            }
+
+            html.intro-revealing #home>.menu .menu-card {
+                animation: none;
+                opacity: 1;
+                filter: none;
+                transform: none;
+            }
+        }
+
+
+        /* ==================== HEMA MANUSCRIPT BACKGROUNDS ==================== */
+
+        /* Create an independent background layer for the homepage. */
+        #home {
+            position: relative;
+            isolation: isolate;
+        }
+
+        /* Shared settings for both manuscript images. */
+        #home::before,
+        #home::after {
+            content: "";
+
+            position: fixed;
+            top: 0;
+
+            width: min(35vw, 600px);
+            height: 100vh;
+
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+
+            z-index: -1;
+            pointer-events: none;
+
+            /* Keep the manuscripts subtle behind the interface. */
+            opacity: 0.42;
+            filter: brightness(0.8) contrast(1.05);
+
+            /* Fade in together with the homepage. */
+            transition: opacity 2s ease 0.35s;
+        }
+
+        /* ==================== LEFT MANUSCRIPT ==================== */
+
+        #home::before {
+            left: 0;
+
+            background-image: url("./images/hema-left.jpg");
+
+            /* Fade toward the center and the outer edges. */
+            -webkit-mask-image: radial-gradient(ellipse 95% 80% at 15% 50%,
+                    black 10%,
+                    rgba(0, 0, 0, 0.85) 35%,
+                    transparent 100%);
+
+            mask-image: radial-gradient(ellipse 95% 80% at 15% 50%,
+                    black 10%,
+                    rgba(0, 0, 0, 0.85) 35%,
+                    transparent 100%);
+        }
+
+        /* ==================== RIGHT MANUSCRIPT ==================== */
+
+        #home::after {
+            right: 0;
+
+            background-image: url("./images/hema-right.jpg");
+
+            /* Mirrored fading effect. */
+            -webkit-mask-image: radial-gradient(ellipse 95% 80% at 85% 50%,
+                    black 10%,
+                    rgba(0, 0, 0, 0.85) 35%,
+                    transparent 100%);
+
+            mask-image: radial-gradient(ellipse 95% 80% at 85% 50%,
+                    black 10%,
+                    rgba(0, 0, 0, 0.85) 35%,
+                    transparent 100%);
+        }
+
+        /* ==================== INTRO ANIMATION ==================== */
+
+        /* Manuscripts stay invisible before the homepage reveal. */
+        html.intro-waiting #home::before,
+        html.intro-waiting #home::after {
+            opacity: 0;
+        }
+
+        /* ==================== MOBILE ADJUSTMENTS ==================== */
 
         @media (max-width: 650px) {
-            .menu, .two-columns {
+
+            #home::before,
+            #home::after {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #home::before,
+            #home::after {
+                transition: none;
+            }
+        }
+
+        /* ==================== MOBILE LAYOUT ==================== */
+
+        @media (max-width: 650px) {
+
+            .menu,
+            .two-columns {
                 grid-template-columns: 1fr;
             }
 
-            .brand h1 { font-size: 29px; }
-            .menu-card { min-height: 130px; }
-            .card { padding: 16px; }
+            .brand h1 {
+                font-size: 29px;
+            }
+
+            .menu-card {
+                min-height: 130px;
+            }
+
+            .card {
+                padding: 16px;
+            }
         }
     </style>
 </head>
 
 <body>
-<main>
 
-    <!-- ==================== HOME ==================== -->
+    <main>
 
-    <section id="home" class="page">
-        <div class="brand">
-            <h1>HMA Rating System</h1>
-            <p class="subtitle">
-                Historical Martial Arts Ranking Platform
-            </p>
-        </div>
 
-        <div class="menu">
-            <a class="menu-card" href="#rankings">
-                <h2>Athlete Rankings</h2>
-                <p>View Player Rankings and Profiles</p>
-            </a>
+        <!-- ==================== HOME ==================== -->
 
-            <a class="menu-card" href="#register">
-                <h2>Register as an Athlete</h2>
-                <p>Create Your Player Profile</p>
-            </a>
+        <section id="home" class="page">
 
-            <a class="menu-card" href="#upload">
-                <h2>Submit Tournament Results</h2>
-                <p>Record Competitive Performance</p>
-            </a>
+            <div class="brand">
+                <h1>HMA Rating System</h1>
+                <p class="subtitle">
+                    Historical Martial Arts Ranking Platform
+                </p>
+            </div>
 
-            <a class="menu-card" href="#club-world">
-                <h2>Club World</h2>
-                <p>Club Rankings and Management</p>
-            </a>
-        </div>
-    </section>
+            <div class="menu">
 
-    <!-- ==================== ATHLETE RANKING SELECTION ==================== -->
+                <a class="menu-card" href="#rankings">
+                    <img class="home-icon" src="./images/athlete-rankings.png" alt="" />
+                    <h2>Athlete Rankings</h2>
+                    <p>View Competitive Rankings</p>
+                </a>
 
-    <section id="rankings" class="page">
-        <a class="back" href="#home">← Back to Home</a>
+                <a class="menu-card" href="#register">
+                    <img class="home-icon" src="./images/athlete-registration.png" alt="" />
+                    <h2>Register as an Athlete</h2>
+                    <p>Create Your Athlete Profile</p>
+                </a>
 
-        <h2 class="page-title">Athlete Rankings</h2>
-        <p class="hint">
-            Select a weapon category to view the complete athlete
-            rankings, ordered from highest rating to lowest.
-        </p>
+                <a class="menu-card" href="#upload">
+                    <img class="home-icon" src="./images/tournament-results.png" alt="" />
+                    <h2>Submit Tournament Results</h2>
+                    <p>Record Your Competitive Performance</p>
+                </a>
 
-        <div class="card">
-            <label for="player-ranking-weapon">Weapon Category</label>
+                <a class="menu-card" href="#club-world">
+                    <img class="home-icon" src="./images/club-world.png" alt="" />
+                    <h2>Club World</h2>
+                    <p>Club Rankings and Membership</p>
+                </a>
 
-            <select id="player-ranking-weapon">
-                <option value="longsword">Longsword</option>
-                <option value="longblade">Longblade</option>
-                <option value="rapier">Rapier</option>
-                <option value="rapier-dagger">Rapier &amp; Dagger</option>
-                <option value="single-hand-sword">Single Hand Sword</option>
-                <option value="single-hand-blade">Single Hand Blade</option>
-                <option value="sword-buckler">Sword &amp; Buckler</option>
-            </select>
+            </div>
 
-            <button id="refresh-player-rankings" type="button">
-                View Rankings
-            </button>
-        </div>
+        </section>
 
-        <div class="card">
-            <h3>Quick Player Search</h3>
+
+
+        <!-- ==================== ATHLETE RANKINGS ==================== -->
+
+        <section id="rankings" class="page">
+
+            <a class="back" href="#home">← Back to Home</a>
+
+            <h2 class="page-title">Athlete Rankings</h2>
+
             <p class="hint">
-                Already know a Player ID? Search directly
-                without browsing the rankings.
+                Choose a weapon category to view athletes ranked
+                from highest to lowest rating.
             </p>
 
-            <form id="quick-profile-form">
-                <label for="quick-player-id">Player ID</label>
-                <input id="quick-player-id" required />
+            <div class="card">
 
-                <button type="submit">View Athlete Profile</button>
-            </form>
-        </div>
+                <label for="player-ranking-weapon">
+                    Weapon Category
+                </label>
 
-        <div class="card">
-            <h3>Registered Athletes</h3>
-
-            <button id="refresh-players" type="button">
-                View All Athletes
-            </button>
-
-            <p id="player-list-status" class="status"
-               role="status" aria-live="polite"></p>
-
-            <div id="player-list"
-                 class="data-list table-scroll"></div>
-        </div>
-    </section>
-
-    <!-- ==================== ATHLETE RANKING RESULTS ==================== -->
-
-    <section id="ranking-results" class="page">
-        <a class="back" href="#rankings">
-            ← Back to Weapon Selection
-        </a>
-
-        <h2 class="page-title">Athlete Rankings</h2>
-        <p id="ranking-result-weapon" class="hint"></p>
-
-        <div class="card">
-            <p id="player-ranking-status" class="status"
-               role="status" aria-live="polite"></p>
-
-            <div id="player-ranking-list"
-                 class="data-list table-scroll"></div>
-        </div>
-    </section>
-
-    <!-- ==================== ATHLETE PROFILE ==================== -->
-
-    <section id="athlete-profile" class="page">
-        <a id="profile-back-link" class="back" href="#rankings">
-            ← Back to Previous Page
-        </a>
-
-        <h2 class="page-title">Athlete Profile</h2>
-
-        <div class="card">
-            <form id="player-profile-form">
-                <label for="profile-player-id">Player ID</label>
-                <input id="profile-player-id" required />
-
-                <button type="submit">View Profile</button>
-            </form>
-
-            <p id="player-profile-status" class="status"
-               role="status" aria-live="polite"></p>
-
-            <div id="player-profile-result"
-                 class="data-list table-scroll"></div>
-        </div>
-    </section>
-
-    <!-- ==================== REGISTER ATHLETE ==================== -->
-
-    <section id="register" class="page">
-        <a class="back" href="#home">← Back to Home</a>
-
-        <h2 class="page-title">Register as an Athlete</h2>
-        <p class="hint">
-            Create a Player ID before submitting tournament results.
-            You can record multiple tournament results under
-            the same Player ID.
-        </p>
-
-        <div class="card">
-            <form id="register-player-form">
-                <label for="new-player-id">Player ID</label>
-                <input id="new-player-id" required />
-
-                <label for="new-player-name">Player Name</label>
-                <input id="new-player-name" required />
-
-                <label for="new-player-time">Registration Date</label>
-                <input id="new-player-time" type="date" required />
-
-                <button type="submit">Register Athlete</button>
-            </form>
-
-            <p id="register-player-status" class="status"
-               role="status" aria-live="polite"></p>
-        </div>
-    </section>
-
-    <!-- ==================== SUBMIT TOURNAMENT RESULTS ==================== -->
-
-    <section id="upload" class="page">
-        <a class="back" href="#home">← Back to Home</a>
-
-        <h2 class="page-title">Submit Tournament Results</h2>
-        <p class="hint">
-            Enter the Player ID of an existing athlete to
-            record a tournament result. Multiple results
-            can be submitted for the same athlete.
-        </p>
-
-        <div class="card">
-            <form id="record-result-form">
-                <label for="result-player-id">Player ID</label>
-                <input id="result-player-id" required />
-
-                <label for="result-event-id">Event ID</label>
-                <input id="result-event-id" required />
-
-                <label for="result-weapon">Weapon Category</label>
-
-                <select id="result-weapon">
+                <select id="player-ranking-weapon">
                     <option value="longsword">Longsword</option>
                     <option value="longblade">Longblade</option>
                     <option value="rapier">Rapier</option>
@@ -400,218 +640,521 @@
                     <option value="sword-buckler">Sword &amp; Buckler</option>
                 </select>
 
-                <div class="two-columns">
-                    <div>
-                        <label for="result-opponents">
-                            Opponents Defeated
-                        </label>
-                        <input id="result-opponents"
-                               type="number" min="0" step="1" required />
-                    </div>
-
-                    <div>
-                        <label for="result-won">Rounds Won</label>
-                        <input id="result-won"
-                               type="number" min="0" step="1" required />
-
-                        <label for="result-lost">Rounds Lost</label>
-                        <input id="result-lost"
-                               type="number" min="0" step="1" required />
-                    </div>
-                </div>
-
-                <button type="submit">Submit Result</button>
-            </form>
-
-            <p id="record-result-status" class="status"
-               role="status" aria-live="polite"></p>
-        </div>
-    </section>
-
-    <!-- ==================== CLUB WORLD ==================== -->
-
-    <section id="club-world" class="page">
-        <a class="back" href="#home">← Back to Home</a>
-
-        <h2 class="page-title">Club World</h2>
-        <p class="hint">
-            Explore club rankings, join a club, or create your own.
-        </p>
-
-        <div class="menu">
-            <a class="menu-card" href="#join-club">
-                <h2>Join a Club</h2>
-                <p>Join or Leave an Existing Club</p>
-            </a>
-
-            <a class="menu-card" href="#create-club">
-                <h2>Register a Club</h2>
-                <p>Create or Delete a Club</p>
-            </a>
-        </div>
-
-        <div class="card">
-            <h3>Club Rankings</h3>
-        
-            <p class="hint">
-                View clubs ranked by their total tournament ratings
-                across all weapon categories.
-            </p>
-        
-            <button id="refresh-club-rankings" type="button">
-                View Club Rankings
-            </button>
-        </div>
-    </section>
-
-    <!-- ==================== CLUB RANKING RESULTS ==================== -->
-
-    <section id="club-ranking-results" class="page">
-        <a class="back" href="#club-world">
-            ← Back to Club World
-        </a>
-
-        <h2 class="page-title">Club Rankings</h2>
-        <p class="hint">Overall rankings across all weapon categories</p>
-
-        <div class="card">
-            <p id="club-ranking-status" class="status"
-               role="status" aria-live="polite"></p>
-
-            <div id="club-ranking-list"
-                 class="data-list table-scroll"></div>
-        </div>
-    </section>
-
-    <!-- ==================== CLUB DETAILS ==================== -->
-
-    <section id="club-details" class="page">
-        <a class="back" href="#club-ranking-results">
-            ← Back to Club Rankings
-        </a>
-
-        <h2 id="club-details-name" class="page-title">
-            Club Details
-        </h2>
-
-        <p id="club-details-weapon" class="hint"></p>
-
-        <div class="card">
-            <h3>Club Members</h3>
-
-            <p id="club-details-status" class="status"
-               role="status" aria-live="polite"></p>
-
-            <div id="club-members"
-                 class="data-list table-scroll"></div>
-        </div>
-    </section>
-
-    <!-- ==================== JOIN / LEAVE CLUB ==================== -->
-
-    <section id="join-club" class="page">
-        <a class="back" href="#club-world">
-            ← Back to Club World
-        </a>
-
-        <h2 class="page-title">Join a Club</h2>
-        <p class="hint">
-            Enter your registered Player ID and the Club ID
-            to join an existing club.
-        </p>
-
-        <div class="card">
-            <form id="join-club-form">
-                <label for="join-player-id">Player ID</label>
-                <input id="join-player-id" required />
-
-                <label for="join-club-id">Club ID</label>
-                <input id="join-club-id" required />
-
-                <button type="submit">Join Club</button>
-            </form>
-
-            <p id="join-club-status" class="status"
-               role="status" aria-live="polite"></p>
-        </div>
-
-        <hr class="divider" />
-
-        <div class="card">
-            <h3>Leave a Club</h3>
-            <p class="hint">
-                A player can only belong to one club at a time.
-                You must leave your current club before joining another.
-            </p>
-
-            <form id="leave-club-form">
-                <label for="leave-player-id">Player ID</label>
-                <input id="leave-player-id" required />
-
-                <label for="leave-club-id">Club ID</label>
-                <input id="leave-club-id" required />
-
-                <button type="submit">Leave Club</button>
-            </form>
-
-            <p id="leave-club-status" class="status"
-               role="status" aria-live="polite"></p>
-        </div>
-    </section>
-
-    <!-- ==================== CREATE / DELETE CLUB ==================== -->
-
-    <section id="create-club" class="page">
-        <a class="back" href="#club-world">
-            ← Back to Club World
-        </a>
-
-        <h2 class="page-title">Register a Club</h2>
-        <p class="hint">
-            Create a new club to participate in the club rankings.
-        </p>
-
-        <div class="card">
-            <form id="create-club-form">
-                <label for="new-club-id">Club ID</label>
-                <input id="new-club-id" required />
-
-                <label for="new-club-name">Club Name</label>
-                <input id="new-club-name" required />
-
-                <button type="submit">Create Club</button>
-            </form>
-
-            <p id="create-club-status" class="status"
-               role="status" aria-live="polite"></p>
-        </div>
-
-        <hr class="divider" />
-
-        <div class="card">
-            <h3>Delete a Club</h3>
-            <p class="hint">
-                Deleting a club does not delete its members'
-                player accounts or tournament results.
-            </p>
-
-            <form id="delete-club-form">
-                <label for="delete-club-id">Club ID</label>
-                <input id="delete-club-id" required />
-
-                <button type="submit" class="danger">
-                    Delete Club
+                <button id="refresh-player-rankings" type="button">
+                    View Rankings
                 </button>
-            </form>
 
-            <p id="delete-club-status" class="status"
-               role="status" aria-live="polite"></p>
-        </div>
-    </section>
+            </div>
 
-</main>
+            <div class="card">
 
-<script type="module" src="app.js"></script>
+                <h3>Quick Player Search</h3>
+
+                <p class="hint">
+                    Know a Player ID? Open the athlete profile directly.
+                </p>
+
+                <form id="quick-profile-form">
+
+                    <label for="quick-player-id">Player ID</label>
+                    <input id="quick-player-id" required />
+
+                    <button type="submit">
+                        View Athlete Profile
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Registered Athletes</h3>
+
+                <button id="refresh-players" type="button">
+                    View All Athletes
+                </button>
+
+                <p id="player-list-status" class="status" role="status" aria-live="polite"></p>
+
+                <div id="player-list" class="data-list table-scroll"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== PLAYER RANKING RESULTS ==================== -->
+
+        <section id="ranking-results" class="page">
+
+            <a class="back" href="#rankings">
+                ← Back to Weapon Selection
+            </a>
+
+            <h2 class="page-title">Athlete Rankings</h2>
+
+            <p id="ranking-result-weapon" class="hint"></p>
+
+            <div class="card">
+
+                <p id="player-ranking-status" class="status" role="status" aria-live="polite"></p>
+
+                <div id="player-ranking-list" class="data-list table-scroll"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== ATHLETE PROFILE ==================== -->
+
+        <section id="athlete-profile" class="page">
+
+            <a id="profile-back-link" class="back" href="#rankings">
+                ← Back
+            </a>
+
+            <h2 class="page-title">Athlete Profile</h2>
+
+            <div class="card">
+
+                <form id="player-profile-form">
+
+                    <label for="profile-player-id">
+                        Player ID
+                    </label>
+
+                    <input id="profile-player-id" required />
+
+                    <button type="submit">
+                        View Profile
+                    </button>
+
+                </form>
+
+                <p id="player-profile-status" class="status" role="status" aria-live="polite"></p>
+
+                <div id="player-profile-result" class="data-list table-scroll"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== REGISTER ATHLETE ==================== -->
+
+        <section id="register" class="page">
+
+            <a class="back" href="#home">
+                ← Back to Home
+            </a>
+
+            <h2 class="page-title">Register as an Athlete</h2>
+
+            <p class="hint">
+                Register your Player ID first. You can then submit
+                multiple tournament results.
+            </p>
+
+            <div class="card">
+
+                <form id="register-player-form">
+
+                    <label for="new-player-id">
+                        Player ID
+                    </label>
+                    <input id="new-player-id" required />
+
+                    <label for="new-player-name">
+                        Player Name
+                    </label>
+                    <input id="new-player-name" required />
+
+                    <label for="new-player-time">
+                        Registration Date
+                    </label>
+                    <input id="new-player-time" type="date" required />
+
+                    <button type="submit">
+                        Register Athlete
+                    </button>
+
+                </form>
+
+                <p id="register-player-status" class="status" role="status" aria-live="polite"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== SUBMIT TOURNAMENT RESULTS ==================== -->
+
+        <section id="upload" class="page">
+
+            <a class="back" href="#home">
+                ← Back to Home
+            </a>
+
+            <h2 class="page-title">Submit Tournament Results</h2>
+
+            <p class="hint">
+                Submit one tournament result at a time using an existing
+                Player ID. After submitting, you can add another result
+                for the same athlete.
+            </p>
+
+            <div class="card">
+
+                <form id="record-result-form">
+
+                    <label for="result-player-id">
+                        Player ID
+                    </label>
+                    <input id="result-player-id" required />
+
+                    <label for="result-event-id">
+                        Event ID
+                    </label>
+                    <input id="result-event-id" required />
+
+                    <label for="result-weapon">
+                        Weapon Category
+                    </label>
+
+                    <select id="result-weapon">
+                        <option value="longsword">Longsword</option>
+                        <option value="longblade">Longblade</option>
+                        <option value="rapier">Rapier</option>
+                        <option value="rapier-dagger">Rapier &amp; Dagger</option>
+                        <option value="single-hand-sword">Single Hand Sword</option>
+                        <option value="single-hand-blade">Single Hand Blade</option>
+                        <option value="sword-buckler">Sword &amp; Buckler</option>
+                    </select>
+
+                    <div class="two-columns">
+
+                        <div>
+                            <label for="result-opponents">
+                                Opponents Defeated
+                            </label>
+
+                            <input id="result-opponents" type="number" min="0" step="1" required />
+                        </div>
+
+                        <div>
+                            <label for="result-won">
+                                Rounds Won
+                            </label>
+
+                            <input id="result-won" type="number" min="0" step="1" required />
+
+                            <label for="result-lost">
+                                Rounds Lost
+                            </label>
+
+                            <input id="result-lost" type="number" min="0" step="1" required />
+                        </div>
+
+                    </div>
+
+                    <button type="submit">
+                        Submit Result
+                    </button>
+
+                </form>
+
+                <p id="record-result-status" class="status" role="status" aria-live="polite"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== CLUB WORLD ==================== -->
+
+        <section id="club-world" class="page">
+
+            <a class="back" href="#home">
+                ← Back to Home
+            </a>
+
+            <h2 class="page-title">Club World</h2>
+
+            <p class="hint">
+                Club Management and Overall Rankings
+            </p>
+
+            <div class="menu">
+
+                <a class="menu-card" href="#join-club">
+                    <h2>Join a Club</h2>
+                    <p>Join or Leave an Existing Club</p>
+                </a>
+
+                <a class="menu-card" href="#create-club">
+                    <h2>Create a Club</h2>
+                    <p>Create or Delete a Club</p>
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Club Rankings</h3>
+
+                <p class="hint">
+                    See clubs ranked by their combined ratings across
+                    all weapon categories. Select a club to view its members.
+                </p>
+
+                <button id="refresh-club-rankings" type="button">
+                    View Club Rankings
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== CLUB RANKING RESULTS ==================== -->
+
+        <section id="club-ranking-results" class="page">
+
+            <a class="back" href="#club-world">
+                ← Back to Club World
+            </a>
+
+            <h2 class="page-title">Club Rankings</h2>
+
+            <p class="hint">
+                Overall Rankings Across All Weapon Categories
+            </p>
+
+            <div class="card">
+
+                <p id="club-ranking-status" class="status" role="status" aria-live="polite"></p>
+
+                <div id="club-ranking-list" class="data-list table-scroll"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== CLUB DETAILS ==================== -->
+
+        <section id="club-details" class="page">
+
+            <a class="back" href="#club-ranking-results">
+                ← Back to Club Rankings
+            </a>
+
+            <h2 id="club-details-name" class="page-title">
+                Club Details
+            </h2>
+
+            <p id="club-details-weapon" class="hint"></p>
+
+            <div class="card">
+
+                <h3>Club Members</h3>
+
+                <p id="club-details-status" class="status" role="status" aria-live="polite"></p>
+
+                <div id="club-members" class="data-list table-scroll"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== JOIN / LEAVE CLUB ==================== -->
+
+        <section id="join-club" class="page">
+
+            <a class="back" href="#club-world">
+                ← Back to Club World
+            </a>
+
+            <h2 class="page-title">Join a Club</h2>
+
+            <div class="card">
+
+                <form id="join-club-form">
+
+                    <label for="join-player-id">
+                        Player ID
+                    </label>
+                    <input id="join-player-id" required />
+
+                    <label for="join-club-id">
+                        Club ID
+                    </label>
+                    <input id="join-club-id" required />
+
+                    <button type="submit">
+                        Join Club
+                    </button>
+
+                </form>
+
+                <p id="join-club-status" class="status" role="status" aria-live="polite"></p>
+
+            </div>
+
+            <hr class="divider" />
+
+            <div class="card">
+
+                <h3>Leave a Club</h3>
+
+                <p class="hint">
+                    Each athlete can belong to only one club at a time.
+                    Leave the current club before joining another.
+                </p>
+
+                <form id="leave-club-form">
+
+                    <label for="leave-player-id">
+                        Player ID
+                    </label>
+                    <input id="leave-player-id" required />
+
+                    <label for="leave-club-id">
+                        Club ID
+                    </label>
+                    <input id="leave-club-id" required />
+
+                    <button type="submit">
+                        Leave Club
+                    </button>
+
+                </form>
+
+                <p id="leave-club-status" class="status" role="status" aria-live="polite"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== CREATE / DELETE CLUB ==================== -->
+
+        <section id="create-club" class="page">
+
+            <a class="back" href="#club-world">
+                ← Back to Club World
+            </a>
+
+            <h2 class="page-title">Create a Club</h2>
+
+            <div class="card">
+
+                <form id="create-club-form">
+
+                    <label for="new-club-id">
+                        Club ID
+                    </label>
+                    <input id="new-club-id" required />
+
+                    <label for="new-club-name">
+                        Club Name
+                    </label>
+                    <input id="new-club-name" required />
+
+                    <button type="submit">
+                        Create Club
+                    </button>
+
+                </form>
+
+                <p id="create-club-status" class="status" role="status" aria-live="polite"></p>
+
+            </div>
+
+            <hr class="divider" />
+
+            <div class="card">
+
+                <h3>Delete a Club</h3>
+
+                <p class="hint">
+                    Deleting a club does not delete its athletes
+                    or their tournament results.
+                </p>
+
+                <form id="delete-club-form">
+
+                    <label for="delete-club-id">
+                        Club ID
+                    </label>
+                    <input id="delete-club-id" required />
+
+                    <button type="submit" class="danger">
+                        Delete Club
+                    </button>
+
+                </form>
+
+                <p id="delete-club-status" class="status" role="status" aria-live="polite"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==================== HOMEPAGE ANIMATION ==================== -->
+
+    <script>
+        /*
+         * No intro video is included yet.
+         *
+         * On normal page load, the homepage automatically reveals itself.
+         *
+         * When the intro video is added later, its controller can trigger:
+         *
+         * window.dispatchEvent(new Event("hma:intro-reveal"));
+         */
+
+        (() => {
+            const page = document.documentElement;
+
+            function revealHome() {
+                if (!page.classList.contains("intro-waiting")) {
+                    return;
+                }
+
+                page.classList.add("intro-revealing");
+                page.classList.remove("intro-waiting");
+
+                // Remove temporary animation styles after the reveal.
+                window.setTimeout(() => {
+                    page.classList.remove("intro-revealing");
+                }, 2100);
+            }
+
+            window.addEventListener(
+                "hma:intro-reveal",
+                revealHome
+            );
+
+            // Preview the reveal without an intro video.
+            if (document.getElementById("intro-video") === null) {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(revealHome);
+                });
+            }
+        })();
+    </script>
+
+    <!-- ==================== APPLICATION ==================== -->
+
+    <script type="module" src="app.js"></script>
+
 </body>
-</html>
 
+</html>

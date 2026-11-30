@@ -260,6 +260,9 @@ The current browser.ts contains most of the frontend logic, and HmaPage handles 
 
 In the future, I could separate the frontend into smaller modules for player management, club management, and page navigation. This would make the code easier to update and maintain.
 
+## Demo Video
+
+[Watch the HMA Rating System Demo](https://youtu.be/kMPJMP7ieHY)
 
 ### Project Specification
 
