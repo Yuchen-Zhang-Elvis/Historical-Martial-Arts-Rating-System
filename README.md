@@ -155,13 +155,14 @@ As a HMA player or organizer, I want to view a player's long-term competitive pe
 1. Given a player id that is not registered, when I request that player's competitive profile, then the operation reports an error outcome.
 
 
+
 ### Story 8: Club Management and Rating
 
 #### Statement
 
-As an HMA user, I want to create, join, leave, and delete clubs, and view club rankings for different weapon categories, so that I can participate in a club and compare its members' long-term competitive performance.
+As an HMA user, I want to create, join, leave, and delete clubs, and view the overall club rankings, so that I can participate in a club and compare its members' long-term competitive performance with other clubs.
 
-A player can only belong to one club at a time. Club ratings are calculated from the accumulated ratings of their members.
+A player can only belong to one club at a time. Individual weapon ratings are calculated from the accumulated ratings of club members for that weapon. The overall club rating includes tournament results from all weapon categories.
 
 #### Success Criteria
 
@@ -179,7 +180,17 @@ A player can only belong to one club at a time. Club ratings are calculated from
 
 7. Given players with results in different weapon categories, when I request a club rating for one weapon, then only results from that weapon category contribute.
 
-8. Given existing clubs, when I view the club rankings for a selected weapon, then clubs with ratings are displayed in descending order. Selecting a club shows its members.
+8. Given existing clubs, when I view the overall club rankings, then the total rating of each club is calculated from all tournament results of its members across all weapon categories.
+
+9. Given clubs with different total ratings, when I view the overall club rankings, then clubs are displayed from highest total rating to lowest. Clubs with equal ratings are ordered alphabetically by club name.
+
+10. Given a club without tournament results, when I view the overall rankings, then the club is displayed with a total rating of 0.
+
+11. Given a club in the overall rankings, when I select that club, then its registered members are displayed.
+
+12. Given a change in club membership or a new tournament result, when I view the club rankings again, then the total ratings reflect the current data.
+
+13. Given saved club membership and tournament results, when the service restarts, then the restored data is used to calculate the overall club rankings.
 
 #### Error Criteria
 
@@ -193,7 +204,61 @@ A player can only belong to one club at a time. Club ratings are calculated from
 
 5. Given a player who is not a member of the requested club, when the player attempts to leave, then the operation reports an error and membership is unchanged.
 
-6. Given a club with no members having tournament results for the requested weapon, when I request its rating, then the operation reports an error.
+6. Given a club with no members having tournament results for the requested weapon, when I request its individual weapon rating, then the operation reports an error.
+
+7. Given an invalid weapon category, when I request a club rating for that weapon, then the operation reports an error.
+
+
+## Final Design
+
+### Classes and Dependencies
+
+The HMA Rating System uses four main domain classes:
+
+- `TournamentResult` stores tournament data and calculates event scores.
+- `Player` manages an athlete's results and accumulated ratings.
+- `Club` manages members and calculates club ratings.
+- `RatingSystem` manages players, clubs, membership, and rankings.
+
+The main dependencies are:
+
+```text
+RatingSystem → Player → TournamentResult
+             → Club → Player
+
+HmaPage → HmaApi → Server Handlers → RatingSystem
+```
+
+The browser frontend uses two classes. `HmaPage` handles user interactions and updates the webpage. `HmaApi` uses one generic `request()` method to send HTTP requests, validate JSON responses, and report errors.
+
+The server handlers connect API requests to the domain model, while `AppService` manages persistence.
+
+### Design Strengths
+
+**1. Reusing rating calculations**
+
+`TournamentResult` calculates individual event scores. `Player` and `Club` reuse these calculations through their rating methods instead of implementing the scoring formula again.
+
+This avoids duplicated calculations and makes the rating rules easier to change.
+
+**2. Centralized membership management**
+
+`RatingSystem` manages club membership and prevents players from joining multiple clubs at the same time.
+
+The rule is enforced by the model instead of being repeated in the frontend or individual API handlers.
+
+### Design Weaknesses
+**1. Limited Webpage Design**
+
+The current webpage has a simple layout and limited visual design. Although it supports the required functions, the interface could be more attractive and easier to navigate.
+
+In the future, I could improve the CSS, add better visual elements, and make the navigation between pages more intuitive.
+
+**2. Too Many Responsibilities in HmaPage**
+
+The current browser.ts contains most of the frontend logic, and HmaPage handles many different pages and user interactions. This makes the file relatively large, and changing the webpage design may also require changes to the TypeScript code.
+
+In the future, I could separate the frontend into smaller modules for player management, club management, and page navigation. This would make the code easier to update and maintain.
 
 
 ### Project Specification

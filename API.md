@@ -1,3 +1,4 @@
+
 # HMA Rating API
 
 Every response body is JSON. Every failure response has the body `{ "error": "<message>" }`.
@@ -50,7 +51,7 @@ Adds a new player to the rating system.
 | Path | `/players` |
 | Body | `{ "id": string, "name": string, "registeredTime": string }`. All three fields must be strings. |
 | Success | `201` with the added player `{ "id": string, "name": string, "registeredTime": string, "results": [] }`. |
-| Failures | `400` when the body is not an object or required fields are missing or have the wrong type. `409` when another player already has the same id. `500` when the player was added but the updated rating system could not be saved to disk. |
+| Failures | `400` when the body is not an object or required fields are missing or have the wrong type. `409` when another player already has the same id. `500` when the updated rating system could not be saved to disk. |
 
 ## `POST /players/:id/results`
 
@@ -62,13 +63,13 @@ Records one tournament result for a player.
 | Path | `/players/:id/results`, where `:id` is the player receiving the result |
 | Body | `{ "eventId": string, "weapon": string, "opponentsDefeated": number, "roundsWon": number, "roundsLost": number }`. `weapon` must be a supported weapon category. The three tournament counts must be non-negative whole numbers. |
 | Success | `201` with the recorded tournament result. |
-| Failures | `404` when the player does not exist. `400` when the body is malformed, the weapon category is invalid, or a tournament count is negative or not a whole number. `500` when the result was recorded but the updated rating system could not be saved to disk. |
+| Failures | `404` when the player does not exist. `400` when the body is malformed, the weapon category is invalid, or a tournament count is negative or not a whole number. `500` when the updated rating system could not be saved to disk. |
 
 Supported weapon categories are `longsword`, `longblade`, `rapier`, `rapier-dagger`, `single-hand-sword`, `single-hand-blade`, and `sword-buckler`.
 
 ## `GET /rankings/:weapon`
 
-Returns the long-term ranking for one weapon category.
+Returns the long-term player ranking for one weapon category.
 
 | | |
 |---|---|
@@ -92,15 +93,48 @@ Returns one registered player's competitive profile, including tournament result
 
 ## `GET /clubs`
 
-Lists all existing clubs and their members.
+Returns all registered clubs, ordered by their total ratings across all weapon categories.
 
 | | |
 |---|---|
 | Method | `GET` |
 | Path | `/clubs` |
 | Parameters | none |
-| Success | `200` with a JSON array of `{ "id": string, "name": string, "memberIds": string[] }`. An empty system returns an empty array. |
+| Success | `200` with a JSON array of `{ "id": string, "name": string, "memberIds": string[], "totalRating": number }`. An empty system returns an empty array. |
 | Failures | none |
+
+Each club's `totalRating` is the sum of all tournament scores earned by its registered members across all weapon categories.
+
+Clubs are ordered by `totalRating` from highest to lowest. Clubs with equal total ratings are ordered alphabetically by name.
+
+A club without tournament results has a total rating of `0` and remains in the list.
+
+The total rating is calculated from the current players and their tournament results. It is not stored separately in the save file.
+
+Example response:
+
+```json
+[
+    {
+        "id": "c2",
+        "name": "Club B",
+        "memberIds": ["p2"],
+        "totalRating": 30
+    },
+    {
+        "id": "c1",
+        "name": "Club A",
+        "memberIds": ["p1"],
+        "totalRating": 25
+    },
+    {
+        "id": "c3",
+        "name": "Club C",
+        "memberIds": [],
+        "totalRating": 0
+    }
+]
+```
 
 ## `POST /clubs/:id/members`
 
@@ -138,6 +172,7 @@ Returns the accumulated club rating for one weapon category, calculated from its
 | Success | `200` with `{ "clubId": string, "weapon": string, "rating": number }`. The rating is the sum of members' accumulated ratings for that weapon. |
 | Failures | `400` when the weapon category is invalid. `404` when the club does not exist or no members have tournament results for that weapon. |
 
+This endpoint remains available for individual weapon ratings, even though the main Club Rankings page displays overall ratings across all weapons.
 
 ## `POST /clubs`
 
@@ -165,8 +200,23 @@ Deletes an existing club without deleting its players or tournament results.
 
 ## Persistence
 
-The complete rating system is saved after a successful `POST /players` or `POST /players/:id/results`.
+The rating system is saved after successful changes to players, tournament results, clubs, or club membership.
 
-When the service starts, it loads the saved JSON file. If no save file exists, the service starts with an empty rating system.
+These operations include:
 
-A saved file that is malformed or contains data that would break the model's invariants is rejected instead of being restored.
+- `POST /players`
+- `POST /players/:id/results`
+- `POST /clubs`
+- `DELETE /clubs/:id`
+- `POST /clubs/:id/members`
+- `DELETE /clubs/:id/members/:playerId`
+
+The saved JSON file contains the registered players, their tournament results, and the clubs with their member IDs.
+
+When the service starts, it loads the saved JSON file and restores the rating system. If the save file does not exist, the service starts with an empty rating system.
+
+If the saved file cannot be read or has an invalid top-level structure, the service starts with an empty rating system.
+
+Invalid individual saved records are skipped rather than restored. Valid records can still be recovered.
+
+Player and club ratings are recalculated from the restored tournament results and club membership. The calculated ratings do not need to be stored separately.

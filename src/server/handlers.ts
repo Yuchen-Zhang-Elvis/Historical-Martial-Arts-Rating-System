@@ -247,13 +247,16 @@ export function getPlayerProfile(
  * @returns 200 with all clubs
  */
 export function listClubs(_request: HttpRequest, service: AppService): HttpResponse {
-    const clubs = service.system.getClubsList().map((club) => ({
-        id: club.getId(),
-        name: club.getName(),
-        memberIds: club.getMembers().map((player) => player.getId()),
-    }));
+	const clubs = service.system.getClubsRankedByTotalRating().map((club) => {
+		return {
+			id: club.getId(),
+			name: club.getName(),
+			memberIds: club.getMembers().map((player) => player.getId()),
+			totalRating: club.getTotalRating()
+		};
+	});
 
-    return respond(200, clubs);
+	return respond(200, clubs);
 }
 
 /**

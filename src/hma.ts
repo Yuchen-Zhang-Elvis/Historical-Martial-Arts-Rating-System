@@ -239,6 +239,18 @@ export class Player {
 			.reduce((total, result) => total + result.calculateEventScore(), 0);
 	}
 
+
+	/**
+	 * Returns the player's total rating across all weapon categories.
+	 */
+	public getTotalRating(): number {
+		return this.getResults().reduce(
+			(total, result) => total + result.calculateEventScore(),
+			0
+		);
+	}
+
+
 	/**
 	 * Returns the player's competitive profile.
 	 *
@@ -534,6 +546,21 @@ export class RatingSystem {
 		return club.value.getWeaponRating(weapon);
 	}
 
+	/**
+	 * Returns clubs ordered by their total rating, highest first.
+	 * Tied clubs are ordered alphabetically.
+	 */
+	public getClubsRankedByTotalRating(): Club[] {
+		return this.getClubsList().sort((a, b) => {
+			const difference = b.getTotalRating() - a.getTotalRating();
+
+			if (difference !== 0) {
+				return difference;
+			}
+
+			return a.getName().localeCompare(b.getName());
+		});
+	}
 }
 
 /**
@@ -633,6 +660,16 @@ export class Club {
 		);
 
 		return { ok: true, value: rating };
+	}
+	
+	/**
+	 * Returns the total rating of all club members.
+	 */
+	public getTotalRating(): number {
+		return this.getMembers().reduce(
+			(total, player) => total + player.getTotalRating(),
+			0
+		);
 	}
 }
 
