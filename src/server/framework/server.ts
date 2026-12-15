@@ -5,15 +5,17 @@ import type { Result } from "../../result";
 import { dispatch, fail, findRoute, type HttpMethod, type HttpResponse, pathOf, type Route } from "./router";
 
 /**
- * The framework's HTTP listener. It turns requests into the request records
- * handlers expect, and writes their responses back as JSON. Tests should not
- * use the listener; they call `dispatch` directly instead.
+ * HTTP server for the HMA Rating System.
  *
- * Beyond the routes, the listener also handles CORS and static file serving,
- * so handlers never have to manage these themselves. Anything in `staticDir`
- * whose path matches no route will be served.
+ * Converts incoming HTTP requests into request objects,
+ * dispatches them to the appropriate handlers, and returns
+ * JSON responses.
  *
- * You should not need to modify this file.
+ * The server also manages CORS, static file serving,
+ * request body parsing, and HTTP error handling.
+ *
+ * Automated tests can call dispatch directly without
+ * starting an HTTP server.
  */
 export type ServerOptions = {
 	/** Send permissive CORS headers and answer preflight requests. Defaults to true. */

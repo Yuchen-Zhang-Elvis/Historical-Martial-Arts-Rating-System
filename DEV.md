@@ -1,60 +1,80 @@
-# CPSC 210 Project Repository
+# Development Guide
 
-This repository contains starter code for the class project. While your repository should be private during the term, you are free to share it after the final exam.
+This document describes how to configure, run, test, and maintain the HMA Rating System.
 
-For information about the project, see the course webpage.
+## Development Environment
 
-## Configuring your environment
+The following tools are required:
 
-To start using this project, you need to get your development environment configured so that you can build and execute the code. To do this, follow these steps; the specifics of each step will vary based on your operating system:
+- [Git](https://git-scm.com/downloads) 2.x
+- [Node.js](https://nodejs.org/en/download/) 24.x
+- [pnpm](https://pnpm.io/installation) 10.x
+- Visual Studio Code or another TypeScript-compatible IDE
 
-1. [Install git](https://git-scm.com/downloads) (v2.X). You should be able to execute `git --version` on the command line after installation is complete.
+## Installation
 
-2. [Install Node](https://nodejs.org/en/download/) (v24.X), which will also install NPM (you should be able to execute `node --version` and `npm --version` on the command line).
+Clone the repository and open the project directory.
 
-3. [Install pnpm](https://pnpm.io/installation#using-other-package-managers) (v10.X, the version the lab workspaces use). You should be able to execute `pnpm --version`.
+Install the dependencies:
 
-4. Clone your repository by running `git clone REPO_URL` from the command line. You can get the REPO_URL by clicking on the green button on your project repository page on GitHub. Note that due to new department changes you can no longer access private git resources using https and a username and password. You will need to use either [an access token](https://help.github.com/en/github/authenticating-to-github/creating-a-personal-access-token-for-the-command-line) or [SSH](https://help.github.com/en/github/authenticating-to-github/adding-a-new-ssh-key-to-your-github-account).
+```
+pnpm install --frozen-lockfile
+```
 
-## Project commands
+## Development Commands
 
-Once your environment is configured you need to further prepare the project's tooling and dependencies.
-In the project folder:
+| Command | Description |
+|---|---|
+| `pnpm install` | Install project dependencies |
+| `pnpm start` | Start the application |
+| `pnpm build` | Compile and type-check the project |
+| `pnpm test` | Run the test suite |
+| `pnpm test:watch` | Run tests in watch mode |
+| `pnpm test:cover` | Generate a test coverage report |
+| `pnpm lint` | Check code quality |
+| `pnpm lint:fix` | Automatically fix supported lint errors |
+| `pnpm format` | Check code formatting |
+| `pnpm format:fix` | Automatically format the code |
 
-1. `pnpm install` to download the packages specified in your project's *package.json* to the *node_modules* directory.
+## Running the Application
 
-2. `pnpm build` to type-check your project. `pnpm test` and `pnpm start` run your TypeScript directly, so this is a check rather than a required step; run it before you submit and whenever the editor shows type errors you want to see all at once.
+Start the server:
 
-3. `pnpm test` to run the test suite.
- 
-4. `pnpm test:cover` to run the test suite and generate a coverage report.
+```
+pnpm start
+```
 
-5. `pnpm lint` to statically check your project code for errors.
+The application is available at:
 
-6. `pnpm lint:fix` to resolve any of the lint errors that are automatically fixable.
+http://localhost:3000
 
-7. `pnpm start` to run your server on port 3000 (`PORT=3100 pnpm start` for another port). It serves the files in `public/` and, once `src/browser.ts` exists, bundles it into `public/app.js` on every change.
+The server serves the frontend from `public/` and automatically bundles `src/browser.ts` into `public/app.js`.
 
-If you are curious, some of these commands are actually shortcuts defined in [package.json -> scripts](./package.json).
+## Project Structure
 
-## What is in the repository
+- `src/hma.ts`: Domain models and rating calculations.
+- `src/browser.ts`: Frontend logic and API communication.
+- `src/result.ts`: Shared result and error-handling types.
+- `src/start.ts`: Application entry point.
+- `src/server/framework/`: HTTP server and REST routing framework.
+- `src/server/handlers.ts`: API request handling and validation.
+- `src/server/routes.ts`: API route definitions.
+- `src/server/service.ts`: Application state management.
+- `src/server/persistence.ts`: Data persistence and restoration.
+- `public/`: Web interface and static resources.
+- `test/`: Automated tests.
+- `data/`: Local application data.
 
-- `src/server/framework/`: the REST framework from Labs 3 and 4. [FRAMEWORK.md](FRAMEWORK.md) describes it. Leave it as is.
-- `src/server/service.ts`: `AppService`, the state your handlers work on, and `startService`, which builds it when the server starts. In Phase 2, put your model here.
-- `src/server/routes.ts`: your handlers and the route table. It starts with one example endpoint, `GET /health`.
-- `src/start.ts`: what `pnpm start` runs. Leave it as is.
-- `src/result.ts`: the `Result` and `Option` types from the course. Import them from here; the project does not use `@ubccpsc/210-toolkit`.
-- `public/`: files the server serves when no route matches. Your Phase 3 page goes here.
-- `test/`: your tests. `health.test.ts` is an example endpoint test.
+## Technical Documentation
 
-## Running and testing from an IDE
+- [API Documentation](API.md)
+- [REST Framework](FRAMEWORK.md)
+- [Project Overview](README.md)
 
-The project should work properly with Visual Studio Code or WebStorm (a free download through the [JetBrains student program](https://www.jetbrains.com/community/education/#students/)).
+## Project Origin and Attribution
 
-### License
+I originally developed the HMA Rating System as a software development project at the University of British Columbia (UBC) for Course CPSC 210.
 
-The work you perform on the project is your own. But **the project phase descriptions are considered private materials**. Please wait until the term is complete before sharing your project publicly.  
+The initial repository included a course-provided REST framework, utility types, and development configuration. The rating system, application features, and project-specific implementation were developed as part of my project.
 
-### GenAI Policy
-
-The use of GenAI on this course project is permitted. Please see the course syllabus for complete details.
+The original course repository explicitly permits public sharing after the term. Private course materials, such as the project phase descriptions, are not included in this public version.

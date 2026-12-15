@@ -1,21 +1,21 @@
 # The REST Framework
 
-This describes the REST framework in `src/server/framework/`. It is the same framework you used in Labs 3 and 4. It consists of two primary files:
+This describes the REST framework in `src/server/framework/`. It provides the HTTP server and routing infrastructure for the HMA Rating System. It consists of two primary files:
 
 | File | What it does |
 |---|---|
 | `router.ts` | The request and response types, route matching, and `dispatch`, which turns a URL into a handler call. |
 | `server.ts` | The HTTP listener. It reads requests, calls `dispatch`, and writes JSON back. It also handles CORS and static files. |
 
-Three files around it are yours:
+The framework interacts with the following application components:
 
 | File | What it does |
 |---|---|
 | `src/server/service.ts` | `AppService`, the state your handlers work on, and `startService`, which builds it when the server starts. |
-| `src/server/routes.ts` | Your handlers and the route table. |
-| `test/` | Your tests. They call `dispatch` directly. |
+| `src/server/routes.ts` | Application handlers and the route table. |
+| `test/` | Automated tests that call dispatch directly. |
 
-`src/start.ts` connects them. You should not need to change it.
+`src/start.ts` connects them. It serves as the application entry point.
 
 ```
    HTTP request ──► server.ts ──► dispatch(routes, service, method, url, body)
@@ -70,7 +70,7 @@ What a handler returns.
 type HttpResponse = { status: number; body: unknown };
 ```
 
-The server serialises `body` as JSON. Tests compare it as a value. Every failure response in this course has the body `{ error: string }`.
+The server serialises `body` as JSON. Tests compare it as a value. Every failure response in this application has the body `{ error: string }`.
 
 ### `Handler<Service>` and `Route<Service>`
 
@@ -99,7 +99,7 @@ export type AppService = { name: string };              // placeholder: replace 
 export async function startService(): Promise<AppService>
 ```
 
-`start.ts` calls `startService()` once and passes the result to every handler. In Phase 2, build your model here and load saved state from disk. Tests do not call `startService`; they build an `AppService` themselves so each test starts from known data.
+`start.ts` calls `startService()` once and passes the result to every handler. The service initializes the domain model and loads saved state from disk. Tests do not call `startService`; they build an `AppService` themselves so each test starts from known data.
 
 ## Writing a handler
 
@@ -185,7 +185,7 @@ parseQuery("/items?maxPrice=15&note=")    // { maxPrice: "15", note: "" }
 dispatch(routes, service, method, url, body): Promise<HttpResponse>
 ```
 
-`dispatch` splits `url` into path and query, finds the first route whose method and pattern match, builds the `HttpRequest`, calls the handler, and returns its response as a promise. Your tests call it directly. The server calls it for each request.
+`dispatch` splits `url` into path and query, finds the first route whose method and pattern match, builds the `HttpRequest`, calls the handler, and returns its response as a promise. Automated tests call it directly. The server calls it for each request.
 
 `dispatch` handles two cases itself:
 
@@ -212,7 +212,7 @@ describe("GET /health", () => {
 });
 ```
 
-Build a new service in each test, or in `beforeEach`, so tests do not affect each other. A test that needs a browser DOM (Phase 3) starts with the line `// @vitest-environment jsdom`, as the Lab 4 tests did; everything else runs in Node. To test a change of state, dispatch the request that changes it and then the request that shows it. When your service saves to disk, give each test its own temporary directory (`mkdtemp` from `node:fs/promises`) and remove it in `afterEach`.
+Build a new service in each test, or in `beforeEach`, so tests do not affect each other. Tests that require a browser DOM use the jsdom environment through `// @vitest-environment jsdom`. Other tests run in Node.js. To test a change of state, dispatch the request that changes it and then the request that shows it. When your service saves to disk, give each test its own temporary directory (`mkdtemp` from `node:fs/promises`) and remove it in `afterEach`.
 
 Assertions you will use most, from vitest's chai-style `expect`:
 
@@ -242,6 +242,6 @@ curl -X PUT -d '{"name":"lamp"}' http://localhost:3000/items/42
 The server handles two things a browser frontend needs:
 
 * CORS is on by default. Every response has `Access-Control-Allow-Origin: *`, and an `OPTIONS` request gets a `204`. Pass `{ cors: false }` to turn it off.
-* Static files. `start.ts` passes `{ staticDir: "public" }`, so a `GET` that matches no route is served from `public/`. `/` serves `index.html`. A missing file is a `404` and a path outside the directory is a `403`. Routes take priority over files. Your Phase 3 page goes in `public/`, and when `src/browser.ts` exists, `start.ts` bundles it into `public/app.js`.
+* Static files. `start.ts` passes `{ staticDir: "public" }`, so a `GET` that matches no route is served from `public/`. `/` serves `index.html`. A missing file is a `404` and a path outside the directory is a `403`. Routes take priority over files. The web interface is located in `public/`, and when `src/browser.ts` exists, `start.ts` bundles it into `public/app.js`.
 
 The server also answers `400` for a body that is not valid JSON and `500` for a handler that throws. Neither happens in tests, because tests pass `dispatch` a value rather than text, and exceptions reach the test.

@@ -1,13 +1,12 @@
 /**
- * The course-provided REST framework, as used in Labs 3 and 4. You will not
- * need this until Phase 2 of the project, when you implement your server.
+ * REST routing framework for the HMA Rating System.
  *
- * A handler is a function that processes a request record into a response record. The
- * framework matches a URL to a route, pulls out
- * path parameters and query parameters, and (in `server.ts`) listens for HTTP
- * requests.
+ * A handler processes an HTTP request and returns a response.
+ * The framework matches URLs to routes, extracts path parameters
+ * and query parameters, and dispatches requests to the
+ * corresponding handlers.
  *
- * You should not need to change anything in this directory.
+ * HTTP requests are received and processed by server.ts.
  */
 
 /** The request methods the framework routes. Anything else is answered 405 by the server. */
@@ -47,11 +46,9 @@ export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
  *   `undefined` when the parameter was not supplied at all. Turning it into a
  *   number, and deciding whether that number is acceptable, is the handler's
  *   job.
- * - `request.body`: for a POST, whatever JSON.parse made of the request's
- *   text: an object, an array, a number, a string, `null`, or `undefined`
- *   when there was no body. Nothing about its shape has been checked, which
- *   is why its type is `unknown`: the handler (through validate.ts) has to
- *   establish what it is before reading a field.
+ * - `request.body`: the parsed JSON body of the request,
+ *   or undefined when no body is provided. The handler
+ *   must validate the body before accessing its fields.
  * - `method` and `path`: already used by the router to choose this handler;
  *   a handler rarely needs them.
  *
@@ -191,8 +188,9 @@ export function parseQuery(url: string): Partial<Record<string, string>> {
 /**
  * Routes one request to the first matching handler and returns its response.
  *
- * A URL that matches no route is a 404. A handler that throws (synchronously
- * or by rejecting) is a 500.
+ * An unmatched route returns a 404 response.
+ * Exceptions from handlers propagate to the HTTP server,
+ * which converts them into 500 responses.
  *
  * @param routes the route table.
  * @param service the application state handlers are given.

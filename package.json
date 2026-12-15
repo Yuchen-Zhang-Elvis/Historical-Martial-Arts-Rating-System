@@ -1,14 +1,8 @@
 {
-  "//": [
-    "This is your 210 project's package.json file.",
-    "You can modify this file to add your own dependencies",
-    "and scripts. This is because the project isn't autograded.",
-    "It has the same packages as the labs, without the course",
-    "toolkit. The Result type is in src/result.ts."
-  ],
-  "name": "cpsc210-project",
-  "version": "0.0.1",
-  "author": "YOU!",
+  "name": "hma-rating-system",
+  "version": "0.1.0",
+  "description": "A rating and performance analysis system for historical martial arts.",
+  "author": "Yuchen Zhang",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {

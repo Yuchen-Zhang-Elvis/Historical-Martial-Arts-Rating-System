@@ -1,21 +1,32 @@
-# metadata intentionally _NOT_ ignored:
-# pnpm-lock.yaml
-
-# compiled resources
+# Build output
 dist/
-
-# output files
 out/
 
-# coverage reports
+# Test coverage reports
 coverage/
 
-# external modules
+# Dependencies
 node_modules/
 .pnpm-store/
 
+# IDE configuration
 .idea/
+.vscode/
 
-# built by `pnpm start` from src/browser.ts; never edit by hand
+# Local application data
+data/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Automatically generated frontend bundles
 public/app.js
 public/app.js.map
+
+# Keep pnpm-lock.yaml for reproducible installations

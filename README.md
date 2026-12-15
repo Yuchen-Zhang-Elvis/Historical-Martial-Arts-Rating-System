@@ -1,276 +1,481 @@
-# HMA Rating
-## World wide player ranking base on rating system
+# HMA Rating System
 
-HMA Rating is an application for tracking each players longterm competitive performance for historical fencing (historical martial arts) players. The system records each tournament results in a fix set of weapon kinds, such as longswords(defined as 120cm-140cm with to edge), etc. 
+### Competitive Rating and Performance Analysis for Historical Martial Arts
 
-For each tournament result, the application records how many opponents a player defeated and the total number of rounds they won and lost (which effect more). These results are used to calculate a score that is added to the player's rating for that weapon category.
+**Developer: Yuchen Zhang**
 
-The code should work for historical martial arts players, clubs, and tournament organizers who want to compare competitive performance over multiple events instead of judging a player from a single tournament. Because players may join in more than one weapon, the system tracks ratings separately for each category and can use those accumulated ratings to produce world rankings.
+TypeScript | Node.js | REST API | Chart.js | Zod | Vitest
 
-Firstly, I set the weigthed algorithm as
+## 1. Project Overview
 
-       ` 5*[defeated opponent] + 2.5*[won round] - 2.5*[lost round] `
+HMA Rating System is a full-stack web application designed to track the long-term competitive performance of historical martial arts players.
 
-though interview (T3) it might change.
-      
-The current rating formula is:
+As a historical martial arts practitioner, I wanted to develop a rating system that evaluates competitive performance across multiple tournaments instead of judging a player based on a single event.
 
-      ` 5*[defeated opponent + 1] * (1 + 2*[won round - lost round] / [won round + lost round]) -5 `
+The system records tournament results, calculates individual ratings for different weapon categories, and generates player and club rankings. It also provides competitive profiles that allow players to review their tournament history and performance.
 
-If a tournament result has 0 rounds won and 0 rounds lost, its event score is 0, because there is no round performance to use in the multiplier.
+The application is designed for martial arts practitioners, clubs, and tournament organizers.
 
-## User Interview
-I interviewed a historical martial artist Sihong who is familiar
-with tournament competition. The interview help to decide how tournament
-performance count in rating
+## 2. Features
 
-1. Sihong think that round performance (winround - loseround/totalround) should have a strong influence on rating because martial arts care both hitting an opponent and avoiding being hit. 
-   
-   net round performance should act as a multiplier on the score gained from defeating opponents.
+### Player Management
 
-2. Tournament score should be negative if a bad performance happen. Otherwise, player who have race for a longer time will take advantage by having more recorded tournaments.
+- Register new players with unique IDs.
+- View registered players and their basic information.
+- Record tournament results.
+- View individual competitive profiles.
+- Track accumulated rounds won and lost.
+- Visualize competitive performance.
 
-3. Also need to see accumulated rounds won and accumulated rounds lost. dispite of total rating
+### Weapon Rankings
 
+The system calculates individual ratings separately for seven weapon categories:
 
-## User Stories
+- Longsword
+- Longblade
+- Rapier
+- Rapier and Dagger
+- Single-Hand Sword
+- Single-Hand Blade
+- Sword and Buckler
 
-### Story 1: View registered player
+Players can participate in multiple weapon categories without their individual weapon ratings affecting each other.
 
-#### Statement
+### Club Management
 
-As a HMA player or organizer, I want to view the players registered in the rating system and their basic registration information, so that I can see who is currently being tracked.
+- Create and delete clubs.
+- Add and remove club members.
+- View registered club members.
+- Calculate club ratings based on members' competitive performance.
+- Generate overall club rankings across all weapon categories.
 
-#### Success Criteria
+Each player can only belong to one club at a time.
 
-1. Given a rating system containing registered players, once view the player list, then I get exactly those players.
-2. Given a registered player, I can see their basic information like registered time
-3. Given an empty rating system, when I view the player list, then I get an empty collection.
+### Data Persistence
 
-#### Error Criteria
+Player information, tournament results, clubs, and club membership are saved locally in JSON format.
 
-1. Given a rating system that does not contain a requested player id, when I request that player, then the operation reports an error outcome.
+The application automatically restores saved data when the server starts and recalculates player and club ratings based on the restored records.
 
-### Story 2: Add a player
+## 3. Rating Algorithm
 
-#### Statement
+### Initial Design
 
-As a tournament organizer, I want to add a new player to the rating system,so that their tournament performance can be tracked over time.
+My initial rating algorithm was based on a weighted combination of defeated opponents, rounds won, and rounds lost:
 
-#### Success Criteria
-
-1. Given an empty rating system, when I add a player with a new id, then that player appears in the collection.
-2. Given a rating system with existing players, when adding a player with a different id, then the new player is added without removing any existing players.
-3. Given a newly added player, Once view their tournament results, then their result collection is initially empty.
-
-#### Error Criteria
-
-1. Given a rating system that already contains a player with a certain id, when I try to add another player with the same id, then the operation reports an error outcome and the collection is unchanged.
-
-### Story 3: Record a tournament result
-
-#### Statement
-
-As a tournament organizer, I want to record a player's tournament result, so that the result will contribute to their long-term rating. 
-
-#### Success Criteria
-
-Given a registered player, when I add a valid tournament result for that player, then the result is added to the player's tournament history. 
-
-Given a tournament result, when it is successfully recorded, then the result stores the event id, weapon category, opponents defeated, rounds won, and rounds lost.
-
-Given a tournament result belonging to a weapon category, when the result is successfully added, then it is recorded under the same weapon category. 
-
-#### Error Criteria
-
-Given a tournament result with a negative or non-whole number of opponents defeated, rounds won, or rounds lost, when I try to add the result to a player, then the operation reports an error outcome and the result is not added. 
-Given a player id that is not registered, when I try to record a tournament result for that player, then the operation reports an error outcome. 
-
-
-### Story 4: View a weapon ranking
-
-#### Statement
-
-As a HMA player, I want to view the long-term ranking for a weapon category, so that I can compare competitors using their accumulated results.
-
-#### Success Criteria
-
-1. Given players with tournament results in one weapon category, when ask about a specific weapon's ranking, then players are ordered from the highest accumulated rating to the lowest.
-2. Given a player with results in multiple weapon categories, when I request the ranking for one category, then only results from that category contribute to that player's rating.
-3. Given a poor tournament performance, when its event score is calculated, then the score may be negative and reduce the player's long-term rating.
-4. Given a tournament result with no rounds won and no rounds lost, when its event score is calculated, then the event score is 0.
-
-#### Error Criteria
-
-1. Given a weapon category with no recorded tournament results, it should returns an error outcome because there is no ranking data for that category.
-
-### Story 5: Save rating system state
-
-#### Statement
-
-As a tournament organizer, I want the rating system to save its current state, so that player and tournament information will not be lost when the application stops.
-
-#### Success Criteria
-
-1. Given a rating system containing registered players, when the system state changes successfully, then the updated player information is saved.
-2. Given a player with tournament results, when a new tournament result is successfully added, then the updated tournament history is saved.
-3. Given saved rating system data, when the application stops, then the saved data remains available for a later restart.
-
-#### Error Criteria
-
-1. Given that the save file cannot be written, when the system tries to save a successful change, then the operation reports an error outcome.
-
-
-### Story 6: Load and restore rating system state
-
-#### Statement
-
-As a tournament organizer, I want the rating system to load previously saved data when it starts, so that I can continue using the players and tournament results recorded before.
-
-#### Success Criteria
-
-1. Given a valid saved rating system, when the application starts, then the previously registered players are restored.
-2. Given saved tournament results for a player, when the application starts, then those tournament results are restored with the player.
-3. Given that no save file exists, when the application starts, then the rating system starts with an empty player collection.
-
-#### Error Criteria
-
-1. Given a save file that is not valid or contains data that would break the rating system's collection invariant, when the application tries to load it, then the operation reports an error outcome and the invalid data is not restored.
-
-### Story 7: View player competitive profile
-
-#### Statement
-
-As a HMA player or organizer, I want to view a player's long-term competitive performance for each weapon category, so that I can understand their performance beyond individual tournament results.
-
-#### Success Criteria
-
-1. Given a player with tournament results in one or more weapon categories, when I view their competitive profile, then I can see which weapon categories they have competed in.
-2. Given a player with tournament results in a weapon category, when I view that weapon's performance, then I can see the player's accumulated rating for that weapon.
-3. Given a player with multiple tournament results in a weapon category, when I view their competitive profile, then I can see the tournament results that contribute to that weapon's rating.
-4. Given a player with tournament results, when I view their competitive profile, then I can see their accumulated rounds won and accumulated rounds lost.
-
-#### Error Criteria
-
-1. Given a player id that is not registered, when I request that player's competitive profile, then the operation reports an error outcome.
-
-
-
-### Story 8: Club Management and Rating
-
-#### Statement
-
-As an HMA user, I want to create, join, leave, and delete clubs, and view the overall club rankings, so that I can participate in a club and compare its members' long-term competitive performance with other clubs.
-
-A player can only belong to one club at a time. Individual weapon ratings are calculated from the accumulated ratings of club members for that weapon. The overall club rating includes tournament results from all weapon categories.
-
-#### Success Criteria
-
-1. Given a valid club ID and name, when I create a club, then the club is registered and appears in the club list.
-
-2. Given an existing club, when I delete it, then the club is removed without deleting its players or tournament results.
-
-3. Given a registered player who does not belong to a club, when the player joins an existing club, then the player becomes a member of that club.
-
-4. Given a player who belongs to a club, when the player leaves that club, then the player is removed from its member list and can join another club.
-
-5. Given a club containing members with tournament results, when I request the club rating for a weapon category, then the rating is calculated as the sum of its members' accumulated ratings for that weapon.
-
-6. Given that a club member records new tournament results, when the club rating is viewed again, then the updated player rating contributes to the club rating.
-
-7. Given players with results in different weapon categories, when I request a club rating for one weapon, then only results from that weapon category contribute.
-
-8. Given existing clubs, when I view the overall club rankings, then the total rating of each club is calculated from all tournament results of its members across all weapon categories.
-
-9. Given clubs with different total ratings, when I view the overall club rankings, then clubs are displayed from highest total rating to lowest. Clubs with equal ratings are ordered alphabetically by club name.
-
-10. Given a club without tournament results, when I view the overall rankings, then the club is displayed with a total rating of 0.
-
-11. Given a club in the overall rankings, when I select that club, then its registered members are displayed.
-
-12. Given a change in club membership or a new tournament result, when I view the club rankings again, then the total ratings reflect the current data.
-
-13. Given saved club membership and tournament results, when the service restarts, then the restored data is used to calculate the overall club rankings.
-
-#### Error Criteria
-
-1. Given an existing club ID, when I try to create another club with the same ID, then the operation reports an error and no duplicate club is created.
-
-2. Given a club ID that does not exist, when I try to delete that club, then the operation reports an error and no club is removed.
-
-3. Given a player ID or club ID that does not exist, when I try to join a club, then the operation reports an error and club membership is unchanged.
-
-4. Given a player who already belongs to a club, when the player attempts to join another club without leaving the current one, then the operation reports an error.
-
-5. Given a player who is not a member of the requested club, when the player attempts to leave, then the operation reports an error and membership is unchanged.
-
-6. Given a club with no members having tournament results for the requested weapon, when I request its individual weapon rating, then the operation reports an error.
-
-7. Given an invalid weapon category, when I request a club rating for that weapon, then the operation reports an error.
-
-
-## Final Design
-
-### Classes and Dependencies
-
-The HMA Rating System uses four main domain classes:
-
-- `TournamentResult` stores tournament data and calculates event scores.
-- `Player` manages an athlete's results and accumulated ratings.
-- `Club` manages members and calculates club ratings.
-- `RatingSystem` manages players, clubs, membership, and rankings.
-
-The main dependencies are:
-
-```text
-RatingSystem → Player → TournamentResult
-             → Club → Player
-
-HmaPage → HmaApi → Server Handlers → RatingSystem
+```
+Event Score = 5D + 2.5W - 2.5L
 ```
 
-The browser frontend uses two classes. `HmaPage` handles user interactions and updates the webpage. `HmaApi` uses one generic `request()` method to send HTTP requests, validate JSON responses, and report errors.
+Where:
 
-The server handlers connect API requests to the domain model, while `AppService` manages persistence.
+- D = Number of opponents defeated
+- W = Number of rounds won
+- L = Number of rounds lost
 
-### Design Strengths
+However, this approach did not fully reflect the relationship between tournament achievements and round performance.
 
-**1. Reusing rating calculations**
+### User Feedback
 
-`TournamentResult` calculates individual event scores. `Player` and `Club` reuse these calculations through their rating methods instead of implementing the scoring formula again.
+During development, I interviewed a historical martial arts practitioner with tournament experience.
 
-This avoids duplicated calculations and makes the rating rules easier to change.
+Three important suggestions were identified:
 
-**2. Centralized membership management**
+1. Round performance should have a strong influence on ratings, because martial arts require both hitting an opponent and avoiding being hit.
+2. Poor tournament performance should be able to reduce a player's accumulated rating.
+3. Total rounds won and lost should be available alongside the overall rating.
 
-`RatingSystem` manages club membership and prevents players from joining multiple clubs at the same time.
+Based on this feedback, I redesigned the rating algorithm.
 
-The rule is enforced by the model instead of being repeated in the frontend or individual API handlers.
+### Current Rating Formula
 
-### Design Weaknesses
-**1. Limited Webpage Design**
+```
+Event Score = 5(D + 1) × [1 + 2(W - L)/(W + L)] - 5
+```
 
-The current webpage has a simple layout and limited visual design. Although it supports the required functions, the interface could be more attractive and easier to navigate.
+The formula uses net round performance as a multiplier on the score associated with defeated opponents.
 
-In the future, I could improve the CSS, add better visual elements, and make the navigation between pages more intuitive.
+If both rounds won and rounds lost are zero, the event score is defined as zero.
 
-**2. Too Many Responsibilities in HmaPage**
+An event score can be positive, zero, or negative, depending on the player's tournament performance.
 
-The current browser.ts contains most of the frontend logic, and HmaPage handles many different pages and user interactions. This makes the file relatively large, and changing the webpage design may also require changes to the TypeScript code.
+A player's rating for a specific weapon is calculated as the sum of all event scores in that weapon category.
 
-In the future, I could separate the frontend into smaller modules for player management, club management, and page navigation. This would make the code easier to update and maintain.
+A club's overall rating is calculated as the sum of its members' event scores across all weapon categories.
 
-## Demo Video
+## 4. Functional Specifications
 
-[Watch the HMA Rating System Demo](https://youtu.be/kMPJMP7ieHY)
+### Feature 1: View Registered Players
 
-### Project Specification
+#### Description
 
-The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).
+This feature allows HMA players and tournament organizers to view registered players and their basic registration information.
 
-### Repository Mechanics
+#### Expected Behavior
 
-The mechanics of working with this repository can be found in [DEV.md](DEV.md).
+1. When the rating system contains registered players, the player list displays exactly those players.
+2. The system displays basic registration information for each player, including their registration time.
+3. When the rating system is empty, the player list returns an empty collection.
 
-For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
+#### Error Handling
 
+1. If the requested player ID does not exist, the system reports an error outcome.
+
+
+### Feature 2: Player Registration
+
+#### Description
+
+This feature allows tournament organizers to register new players in the rating system so that their competitive performance can be tracked over time.
+
+#### Expected Behavior
+
+1. When a player with a new ID is registered in an empty rating system, the player appears in the player collection.
+2. When a player with a different ID is registered, the new player is added without removing any existing players.
+3. A newly registered player initially has an empty tournament result collection.
+
+#### Error Handling
+
+1. If a player with the same ID already exists, the system reports an error outcome and the player collection remains unchanged.
+
+
+### Feature 3: Tournament Result Recording
+
+#### Description
+
+This feature allows tournament organizers to record a player's tournament performance. Each recorded result contributes to the player's long-term rating for the corresponding weapon category.
+
+#### Expected Behavior
+
+1. When a valid tournament result is recorded for a registered player, the result is added to the player's tournament history.
+2. Each tournament result stores the event ID, weapon category, number of opponents defeated, rounds won, and rounds lost.
+3. Each tournament result is recorded under its corresponding weapon category.
+
+#### Error Handling
+
+1. If the number of opponents defeated, rounds won, or rounds lost is negative or is not a whole number, the system reports an error outcome and the result is not added.
+2. If the specified player ID does not exist, the system reports an error outcome.
+
+
+### Feature 4: Weapon Rankings
+
+#### Description
+
+This feature provides long-term player rankings for individual weapon categories, allowing HMA practitioners to compare competitive performance based on accumulated tournament results.
+
+#### Expected Behavior
+
+1. Players with tournament results in the requested weapon category are ranked from the highest accumulated rating to the lowest.
+2. If a player has tournament results in multiple weapon categories, only results from the requested category contribute to the player's rating for that category.
+3. Poor tournament performance may produce a negative event score and reduce the player's long-term rating.
+4. If a tournament result contains zero rounds won and zero rounds lost, its event score is defined as zero.
+
+#### Error Handling
+
+1. If no tournament results have been recorded for the requested weapon category, the system reports an error outcome because no ranking data is available.
+
+
+### Feature 5: Data Persistence
+
+#### Description
+
+This feature saves the current state of the rating system to local storage so that player information and tournament results remain available after the application stops.
+
+#### Expected Behavior
+
+1. When the rating system state changes successfully, updated player information is saved.
+2. When a new tournament result is successfully recorded, the updated tournament history is saved.
+3. Saved rating system data remains available after the application stops and can be restored when the application starts again.
+
+#### Error Handling
+
+1. If the save file cannot be written, the system reports an error outcome.
+
+
+### Feature 6: Data Restoration
+
+#### Description
+
+This feature restores previously saved rating system data when the application starts, allowing users to continue working with existing player information and tournament results.
+
+#### Expected Behavior
+
+1. When a valid save file exists, previously registered players are restored during application startup.
+2. Previously saved tournament results are restored together with their corresponding players.
+3. If no save file exists, the application starts with an empty player collection.
+
+#### Error Handling
+
+1. If the save file cannot be read or has an invalid top-level structure, the application starts with an empty rating system.
+2. Invalid individual records are skipped, while valid records can still be restored.
+
+
+### Feature 7: Player Performance Profile
+
+#### Description
+
+This feature provides an individual competitive profile for each registered player. It allows players and tournament organizers to review long-term performance across different weapon categories rather than focusing only on individual tournament results.
+
+#### Expected Behavior
+
+1. The competitive profile displays all weapon categories in which the player has recorded tournament results.
+2. The profile displays the player's accumulated rating for each weapon category.
+3. The profile displays the tournament results that contribute to the player's rating for each weapon category.
+4. The profile displays the player's accumulated rounds won and accumulated rounds lost.
+
+#### Error Handling
+
+1. If the requested player ID does not exist, the system reports an error outcome.
+
+
+### Feature 8: Club Management and Rankings
+
+#### Description
+
+This feature allows users to create, join, leave, and delete clubs, as well as view club members and competitive rankings.
+
+Each player can only belong to one club at a time.
+
+Individual club weapon ratings are calculated from the accumulated ratings of club members in the corresponding weapon category. The overall club rating includes tournament results earned by its members across all weapon categories.
+
+#### Expected Behavior
+
+1. When a club is created with a valid ID and name, the club is registered and appears in the club list.
+
+2. When an existing club is deleted, the club is removed without deleting its registered players or their tournament results.
+
+3. A registered player who does not currently belong to a club can join an existing club and become one of its members.
+
+4. When a player leaves their current club, the player is removed from the club's member list and becomes available to join another club.
+
+5. When a club's rating is requested for a specific weapon category, the rating is calculated as the sum of its members' accumulated ratings for that weapon.
+
+6. When a club member records new tournament results, the player's updated rating contributes to the club's rating.
+
+7. When club members have tournament results in different weapon categories, only results from the requested category contribute to an individual club weapon rating.
+
+8. The overall rating of each club is calculated from all tournament results earned by its current members across all weapon categories.
+
+9. Clubs are ranked from the highest overall rating to the lowest. Clubs with equal ratings are ordered alphabetically by club name.
+
+10. A club without tournament results remains visible in the overall rankings with a total rating of zero.
+
+11. When a club is selected from the overall rankings, its registered members are displayed.
+
+12. Changes in club membership or tournament results are reflected in the club rankings when they are viewed again.
+
+13. After the application restarts, restored club membership and tournament results are used to recalculate the overall club rankings.
+
+#### Error Handling
+
+1. If a club with the same ID already exists, the system reports an error outcome and no duplicate club is created.
+
+2. If the specified club ID does not exist when attempting to delete a club, the system reports an error outcome and no club is removed.
+
+3. If either the player ID or club ID does not exist when attempting to join a club, the system reports an error outcome and club membership remains unchanged.
+
+4. If a player already belongs to a club and attempts to join another club without leaving the current one, the system reports an error outcome.
+
+5. If a player attempts to leave a club that they do not belong to, the system reports an error outcome and club membership remains unchanged.
+
+6. If a club has no members with tournament results in the requested weapon category, the system reports an error outcome when its individual weapon rating is requested.
+
+7. If an invalid weapon category is provided when requesting a club rating, the system reports an error outcome.
+
+
+## 5. System Architecture
+
+The application is divided into four main layers:
+
+```
+Frontend
+    |
+    v
+API Communication
+    |
+    v
+Backend and REST Handlers
+    |
+    v
+Domain Model
+    |
+    v
+JSON Data Persistence
+```
+
+### Domain Model
+
+| Class | Responsibility |
+|---|---|
+| TournamentResult | Stores tournament results and calculates event scores. |
+| Player | Manages individual tournament history and accumulated ratings. |
+| Club | Manages club members and calculates club ratings. |
+| RatingSystem | Manages players, clubs, membership, and rankings. |
+
+### Class Dependencies
+
+```
+RatingSystem
+    ├── Player
+    │     └── TournamentResult
+    └── Club
+          └── Player
+```
+
+### Frontend and Backend Communication
+
+```
+HmaPage
+    ↓
+HmaApi
+    ↓
+REST API
+    ↓
+Server Handlers
+    ↓
+RatingSystem
+```
+
+The browser frontend uses two main classes:
+
+- `HmaPage` manages user interactions, page navigation, and webpage updates.
+- `HmaApi` manages HTTP requests, response validation, and error handling through a reusable request method.
+
+The backend handlers connect API requests to the domain model, while `AppService` manages application state and persistence.
+
+## 6. Technical Stack
+
+| Technology | Purpose |
+|---|---|
+| TypeScript | Frontend and backend development |
+| HTML and CSS | Web interface |
+| Node.js | Backend runtime |
+| REST API | Frontend and backend communication |
+| Chart.js | Data visualization |
+| Zod | Data validation |
+| JSON | Local data persistence |
+| esbuild | Frontend bundling |
+| Vitest | Automated software testing |
+| Biome | Code quality and formatting |
+| pnpm | Dependency management |
+
+## 7. Design Strengths
+
+### Reusable Rating Calculations
+
+Individual event scores are calculated by `TournamentResult`.
+
+The `Player` and `Club` classes reuse these calculations instead of implementing the rating formula independently. This reduces code duplication and makes future changes to the rating algorithm easier.
+
+### Centralized Membership Management
+
+Club membership rules are managed by `RatingSystem`.
+
+The model prevents players from joining multiple clubs at the same time, rather than repeating this rule across frontend components and API handlers.
+
+### Separation of Responsibilities
+
+The frontend, API handlers, domain model, and persistence logic are separated into different components. This allows individual parts of the application to be tested and maintained independently.
+
+## 8. Project Structure
+
+```
+HMA-Rating-System/
+├── src/
+│   ├── browser.ts
+│   ├── hma.ts
+│   ├── result.ts
+│   ├── start.ts
+│   └── server/
+│       ├── framework/
+│       ├── handlers.ts
+│       ├── routes.ts
+│       ├── service.ts
+│       └── persistence.ts
+├── public/
+│   ├── index.html
+│   └── images/
+├── test/
+├── API.md
+├── DEV.md
+├── FRAMEWORK.md
+├── package.json
+├── pnpm-lock.yaml
+└── README.md
+```
+
+## 9. Installation and Usage
+
+### Requirements
+
+- Node.js 24.x
+- pnpm 10.x
+- Git
+
+### Install Dependencies
+
+Open a terminal in the project directory and run:
+
+```
+pnpm install --frozen-lockfile
+```
+
+### Start the Application
+
+```
+pnpm start
+```
+
+Open the following address in a web browser:
+
+http://localhost:3000
+
+The server automatically builds and serves the frontend.
+
+If no saved data is available, the application starts with an empty rating system.
+
+### Run Tests
+
+```
+pnpm test
+```
+
+### Generate a Test Coverage Report
+
+```
+pnpm test:cover
+```
+
+### Type Checking
+
+```
+pnpm build
+```
+
+## 10. Technical Documentation
+
+- [API Documentation](API.md) — API endpoints, request and response formats, and error handling.
+- [Development Guide](DEV.md) — Development environment, project commands, and project attribution.
+- [REST Framework Documentation](FRAMEWORK.md) — HTTP server, routing, and request handling.
+
+## 11. Demo Video
+
+[Watch the HMA Rating System Demo on YouTube](https://youtu.be/kMPJMP7ieHY) (might be hidden since privacy)
+
+## 12. Current Limitations
+
+HMA Rating System is currently a functional prototype.
+
+The current rating algorithm evaluates accumulated tournament performance, but does not yet account for differences in opponent strength or tournament difficulty.
+
+The web interface supports the main application features, but its visual design and frontend organization can still be improved.
+
+The application currently uses local JSON files for data persistence.
+
+I plan to continue developing this project, with future improvements focusing on rating accuracy, frontend design, software architecture, and data management.
+
+## 13. Project Status
+
+The current version demonstrates the core functionality of the HMA Rating System.
+
+This project combines my interests in historical martial arts, applied mathematics, and software development. The long-term goal is to develop a practical platform for tracking and evaluating competitive martial arts performance.
